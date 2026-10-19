@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage, getSectionImages } from '../../lib/images';
-import { SiteCtaButton, PhoneLink, EmailLink, SiteLink } from '../actions';
+import { SiteCtaButton, PhoneLink, EmailLink, SiteLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -25,7 +25,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const projectImages = getSectionImages(config, 'work', projects?.items?.length || 4, FALLBACK_PROJECTS);
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+    <div id="tpl-forma" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+      <TemplateType scope="tpl-forma" heading={"Georgia, 'Times New Roman', serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '28px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
         <div style={{ fontSize: 18, fontWeight: 400, letterSpacing: '3px', textTransform: 'uppercase' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 36, fontSize: 13, fontWeight: 400, color: '#fff', letterSpacing: '1px', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { cn } from '../lib/utils';
 
 const SUPPORT_EMAIL = 'support@wb-roots.com';
@@ -33,7 +33,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-[var(--app-border)] bg-[var(--app-surface)]">
+<footer className="mt-auto border-t border-black/40 bg-[#0B0B0C]">
       <div className="mx-auto max-w-6xl px-6 py-14">
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
@@ -46,17 +46,17 @@ export default function Footer() {
                 Website Builder
               </span>
             </Link>
-            <p className="mt-3 text-[13px] leading-relaxed text-[var(--app-muted)]">
+            <p className="mt-3 text-[13px] leading-relaxed text-white/55">
               A WB Roots product. Describe your business and generate a launch-ready website in
               minutes &mdash; then edit, export and host it anywhere.
             </p>
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="mt-4 inline-block text-[13px] font-medium text-[var(--app-fg)] underline underline-offset-2"
+              className="mt-4 inline-block text-[13px] font-medium text-white underline underline-offset-2"
             >
               {SUPPORT_EMAIL}
             </a>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--app-border)] px-3 py-1.5 text-[11px] font-medium text-[var(--app-muted)]">
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-[11px] font-medium text-white/55">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -67,7 +67,7 @@ export default function Footer() {
 
           {/* Products */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-muted)]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
               Products
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
@@ -77,7 +77,7 @@ export default function Footer() {
                     href={p.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[13px] text-[var(--app-muted)] transition-colors hover:text-[var(--app-fg)]"
+                    className="text-[13px] text-white/55 transition-colors hover:text-white"
                   >
                     {p.label}
                   </a>
@@ -88,7 +88,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-muted)]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
               Company
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
@@ -96,7 +96,7 @@ export default function Footer() {
                 <li key={c.to}>
                   <Link
                     to={c.to}
-                    className="text-[13px] text-[var(--app-muted)] transition-colors hover:text-[var(--app-fg)]"
+                    className="text-[13px] text-white/55 transition-colors hover:text-white"
                   >
                     {c.label}
                   </Link>
@@ -107,7 +107,7 @@ export default function Footer() {
 
           {/* Tool */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-muted)]">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
               This Tool
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
@@ -116,8 +116,8 @@ export default function Footer() {
                   <Link
                     to={t.to}
                     className={cn(
-                      'text-[13px] text-[var(--app-muted)] transition-colors',
-                      'hover:text-[var(--app-fg)]'
+                      'text-[13px] text-white/55 transition-colors',
+                      'hover:text-white'
                     )}
                   >
                     {t.label}
@@ -129,32 +129,32 @@ export default function Footer() {
         </div>
 
         {/* Trust strip */}
-        <div className="mt-12 rounded-2xl border border-[var(--app-border)] bg-[var(--app-bg)] px-5 py-4 text-center">
-          <p className="text-[12px] font-medium text-[var(--app-fg)]">
-            🇮🇳 Built in India &mdash; empowering regional businesses with global-standard technology.
+        <div className="mt-12 rounded-2xl border border-white/10 bg-[var(--app-bg)] px-5 py-4 text-center">
+          <p className="text-[12px] font-medium text-white">
+            ðŸ‡®ðŸ‡³ Built in India &mdash; empowering regional businesses with global-standard technology.
           </p>
         </div>
 
         {/* Legal bar */}
-        <div className="mt-8 flex flex-col items-center gap-3 border-t border-[var(--app-border)] pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
+        <div className="mt-8 flex flex-col items-center gap-3 border-t border-white/10 pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
           <div className="flex flex-col gap-1">
-            <p className="text-[11px] text-[var(--app-muted)]">
+            <p className="text-[11px] text-white/55">
               &copy; {year} WB Roots. All Rights Reserved.
             </p>
-            <p className="text-[11px] text-[var(--app-muted)]">
+            <p className="text-[11px] text-white/55">
               A Product of Webnique Digital Solutions Pvt. Ltd.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <Link
               to="/privacy"
-              className="text-[11px] text-[var(--app-muted)] underline underline-offset-2 transition-colors hover:text-[var(--app-fg)]"
+              className="text-[11px] text-white/55 underline underline-offset-2 transition-colors hover:text-white"
             >
               Privacy
             </Link>
             <Link
               to="/terms"
-              className="text-[11px] text-[var(--app-muted)] underline underline-offset-2 transition-colors hover:text-[var(--app-fg)]"
+              className="text-[11px] text-white/55 underline underline-offset-2 transition-colors hover:text-white"
             >
               Terms
             </Link>
@@ -164,3 +164,4 @@ export default function Footer() {
     </footer>
   );
 }
+

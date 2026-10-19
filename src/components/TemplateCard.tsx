@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import type { TemplateDefinition } from '../templates/index';
-import TemplatePreview from './TemplatePreview';
+import LiveTemplateThumb from './LiveTemplateThumb';
 
 interface TemplateCardProps {
   template: TemplateDefinition;
@@ -18,13 +18,13 @@ export default function TemplateCard({ template, onSelect }: TemplateCardProps) 
       className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)]"
       onClick={() => onSelect(template.metadata.id)}
     >
-      <div className="w-full overflow-hidden" style={{ background: template.metadata.theme.background }}>
-        <TemplatePreview
+      <div className="relative w-full overflow-hidden" style={{ background: template.metadata.theme.background }}>
+        <LiveTemplateThumb
           templateId={template.metadata.id}
-          theme={template.metadata.theme}
           width={400}
           height={280}
         />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4 pt-3.5">

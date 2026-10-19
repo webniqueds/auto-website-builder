@@ -2,6 +2,28 @@ import { GenerateRequest, EditRequest, SiteConfig } from '../types';
 
 export type AgentStatus = 'idle' | 'running' | 'complete' | 'error';
 
+/**
+ * Thrown when the API refuses a request because the visitor is anonymous.
+ *
+ * Carries the server's own message and the action that triggered it, so the
+ * UI can open the sign-in dialog with the right explanation instead of showing
+ * a dead-end error.
+ */
+export class AuthRequiredError extends Error {
+  readonly action: 'create' | 'customize' | 'download';
+
+  constructor(message: string, action: 'create' | 'customize' | 'download' = 'customize') {
+    super(message);
+    this.name = 'AuthRequiredError';
+    this.action = action;
+  }
+}
+
+/** True when a failure was the server refusing an anonymous request. */
+export function isAuthError(err: unknown): err is AuthRequiredError {
+  return err instanceof AuthRequiredError;
+}
+
 export interface AgentProgress {
   agent: string;
   status: AgentStatus;
@@ -18,9 +40,18 @@ async function postJSON<T>(url: string, body: unknown): Promise<T> {
   if (!res.ok) {
     let message = `Server error: ${res.status}`;
     try {
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as {
+        error?: string;
+        requiresAuth?: boolean;
+        action?: 'create' | 'customize' | 'download';
+      };
       if (data?.error) message = data.error;
-    } catch {
+      if (data?.requiresAuth) {
+        throw new AuthRequiredError(message, data.action ?? 'customize');
+      }
+    } catch (err) {
+      // Re-thrown AuthRequiredError must not be swallowed by this catch.
+      if (err instanceof AuthRequiredError) throw err;
       // ignore parse failure, keep status-based message
     }
     throw new Error(message);
@@ -94,6 +125,8 @@ export async function generateSiteV2(
   let buffer = '';
   let result: SiteConfig | null = null;
   let serverError: string | null = null;
+  let authAction: 'create' | 'customize' | 'download' | null = null;
+  let creditsRemaining: number | null = null;
 
   try {
     for (;;) {
@@ -111,7 +144,15 @@ export async function generateSiteV2(
           const raw = trimmed.slice(5).trim();
           if (!raw) continue;
 
-          let event: { type?: string; step?: string; message?: string; config?: SiteConfig };
+          let event: {
+            type?: string;
+            step?: string;
+            message?: string;
+            config?: SiteConfig;
+            requiresAuth?: boolean;
+            action?: 'create' | 'customize' | 'download';
+            creditsRemaining?: number;
+          };
           try {
             event = JSON.parse(raw);
           } catch {
@@ -122,8 +163,14 @@ export async function generateSiteV2(
             emitProgress(onProgress, mapStepToAgent(event.step), 'running', event.message || '');
           } else if (event.type === 'result' && event.config) {
             result = event.config;
+            if (typeof event.creditsRemaining === 'number') {
+              creditsRemaining = event.creditsRemaining;
+            }
           } else if (event.type === 'error' && event.message) {
             serverError = event.message;
+            if (event.requiresAuth) {
+              authAction = event.action ?? 'create';
+            }
           }
         }
       }
@@ -132,11 +179,20 @@ export async function generateSiteV2(
     reader.releaseLock();
   }
 
-  if (serverError) throw new Error(serverError);
+  if (serverError) {
+    // The server refusing an anonymous request is an expected outcome, not a
+    // crash, so it gets a typed error the UI can turn into the sign-in dialog.
+    if (authAction) throw new AuthRequiredError(serverError, authAction);
+    throw new Error(serverError);
+  }
   if (!result) throw new Error('The server closed the connection before the site was ready. Please try again.');
 
   markAllComplete();
-  return result;
+  // Attach the server's authoritative balance so the caller can sync it
+  // instead of deducting locally and risking a double-spend.
+  return creditsRemaining === null
+    ? result
+    : ({ ...result, creditsRemaining } as SiteConfig & { creditsRemaining: number });
 }
 
 export async function generateSite(request: GenerateRequest): Promise<SiteConfig> {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage } from '../../lib/images';
-import { SiteCtaButton } from '../actions';
+import { SiteCtaButton, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -26,7 +26,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const cta = sections.cta as { title?: string; subtitle?: string; primaryButton?: string; secondaryButton?: string } | undefined;
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-vertex" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-vertex" heading={"'Space Grotesk', sans-serif"} body={"'Inter', sans-serif"} mono={"ui-monospace, monospace"} />
       <nav style={{ padding: '18px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.5px', fontFamily: 'Space Grotesk, sans-serif' }}>
           {brandName}<span style={{ background: GRADIENT, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>.</span>

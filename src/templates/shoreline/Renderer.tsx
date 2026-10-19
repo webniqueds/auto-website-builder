@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage, getSectionImages } from '../../lib/images';
-import { SiteCtaButton, PhoneLink, EmailLink, SiteLink } from '../actions';
+import { SiteCtaButton, PhoneLink, EmailLink, SiteLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -26,7 +26,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const listingImages = getSectionImages(config, 'listings', listings?.items?.length || 4, FALLBACK_LISTINGS);
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-shoreline" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-shoreline" heading={"'Space Grotesk', sans-serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '20px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.muted}20` }}>
         <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.5px', fontFamily: 'Space Grotesk, sans-serif' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 32, alignItems: 'center', fontSize: 14, fontWeight: 500, color: theme.muted }}>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage } from '../../lib/images';
-import { SiteCtaButton } from '../actions';
+import { SiteCtaButton, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -17,7 +17,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const cta = sections.cta as { title?: string; subtitle?: string; primaryButton?: string; secondaryButton?: string } | undefined;
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-northline" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-northline" heading={"'DM Sans', system-ui, sans-serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '16px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.muted}20` }}>
         <div style={{ fontSize: 20, fontWeight: 700 }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 32, alignItems: 'center', fontSize: 14 }}>

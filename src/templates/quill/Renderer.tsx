@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage, getSectionImages } from '../../lib/images';
-import { SiteCtaButton, PhoneLink, EmailLink, SiteLink } from '../actions';
+import { SiteCtaButton, PhoneLink, EmailLink, SiteLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -25,7 +25,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const attorneyImages = getSectionImages(config, 'team', 3, FALLBACK_HEADSHOTS);
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', Georgia, 'Times New Roman', serif" }}>
+    <div id="tpl-quill" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', Georgia, 'Times New Roman', serif" }}>
+      <TemplateType scope="tpl-quill" heading={"Georgia, 'Times New Roman', serif"} body={"'Inter', Georgia, serif"} />
       <nav style={{ padding: '22px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.2px' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 30, alignItems: 'center', fontSize: 14, fontWeight: 500, color: theme.muted }}>

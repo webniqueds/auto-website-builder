@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import { ClerkProvider } from '@clerk/clerk-react';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
 import Landing from './pages/Landing';
+import Home from './pages/Home';
 import TemplatePreview from './pages/TemplatePreview';
 import Configure from './pages/Configure';
 import Generate from './pages/Generate';
@@ -16,6 +18,7 @@ import Contact from './pages/Contact';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Admin from './pages/Admin';
+import NotFound from './pages/NotFound';
 import { syncPlansFromServer } from './lib/plans';
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || '';
@@ -37,9 +40,11 @@ function AppRoutes() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {!isSandbox && <Header />}
+      <ScrollToTop />
       <main style={{ flex: 1, paddingTop: isSandbox ? 0 : 72 }}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/template/:templateId" element={<TemplatePreview />} />
           <Route path="/configure/:templateId" element={<Configure />} />
           <Route path="/generate/:templateId" element={<Generate />} />
@@ -52,6 +57,9 @@ function AppRoutes() {
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/admin" element={<Admin />} />
+          {/* Anything unmatched gets a real page instead of a blank screen.
+              A dead-end render is indistinguishable from a broken button. */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {!isImmersive && <Footer />}

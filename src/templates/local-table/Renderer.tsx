@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage } from '../../lib/images';
-import { SiteCtaButton, PhoneLink, EmailLink, SiteLink } from '../actions';
+import { SiteCtaButton, PhoneLink, EmailLink, SiteLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -16,7 +16,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const reservation = sections.reservation as { title?: string; subtitle?: string; phone?: string; email?: string; notes?: string } | undefined;
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-local-table" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-local-table" heading={"'Playfair Display', Georgia, serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '20px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.5px' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 32, alignItems: 'center', fontSize: 14 }}>

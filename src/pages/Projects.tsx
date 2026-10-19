@@ -13,11 +13,18 @@ export default function Projects() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchRemoteProjects().then((remote) => {
-      if (remote.length === 0) return;
-      mergeRemoteProjects(remote);
-      setProjects(getProjects());
-    });
+    // Syncing is a convenience, not a requirement: a signed-out visitor has
+    // no token and the request may fail. Without this catch the rejection is
+    // unhandled and can take the page down with it.
+    fetchRemoteProjects()
+      .then((remote) => {
+        if (remote.length === 0) return;
+        mergeRemoteProjects(remote);
+        setProjects(getProjects());
+      })
+      .catch(() => {
+        /* local projects are still shown */
+      });
   }, []);
 
   function handleDelete(id: string) {

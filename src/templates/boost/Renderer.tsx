@@ -1,6 +1,6 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
-import { SiteCtaButton, EmailLink } from '../actions';
+import { SiteCtaButton, EmailLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -19,7 +19,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const contact = sections.contact as { title?: string; subtitle?: string; email?: string } | undefined;
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-boost" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-boost" heading={"'Space Grotesk', sans-serif"} body={"'Inter', sans-serif"} mono={"ui-monospace, monospace"} />
       <nav style={{ padding: '20px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.5px' }}>
           {brandName}

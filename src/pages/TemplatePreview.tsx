@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Monitor, Tablet, Smartphone, Sparkles } from 'lucide-react';
@@ -20,6 +20,12 @@ export default function TemplatePreviewPage() {
   const navigate = useNavigate();
   const template = templateId ? getTemplate(templateId) : undefined;
   const [device, setDevice] = useState<Device>('desktop');
+
+  // Switching device re-lays out the whole preview, so return to the top to
+  // see where the page actually starts rather than the middle of the old one.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: window.scrollX, behavior: 'auto' });
+  }, [device]);
 
   const config = useMemo<SiteConfig | null>(() => {
     if (!template) return null;

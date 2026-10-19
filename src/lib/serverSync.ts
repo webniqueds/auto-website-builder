@@ -158,6 +158,8 @@ export interface ServerPurchase {
 export interface UserState {
   /** Server-computed credit balance (FREE_START_CREDITS + purchased − spent). */
   credits: number;
+  /** True when this account is a superadmin and is not charged. */
+  isAdmin?: boolean;
   purchases: ServerPurchase[];
 }
 

@@ -7,6 +7,7 @@ import {
   UploadCloud,
   ChevronDown,
   ChevronRight,
+  X,
 } from 'lucide-react';
 import type { SiteConfig } from '../types';
 import {
@@ -21,6 +22,12 @@ import { cn } from '../lib/utils';
 interface PageEditorProps {
   config: SiteConfig;
   onChange: (config: SiteConfig) => void;
+  /**
+   * Closes the drawer. The drawer is a fixed overlay that covers the toolbar
+   * which would otherwise toggle it, so it has to be able to dismiss itself -
+   * without this there is no way out once it is open.
+   */
+  onClose: () => void;
 }
 
 const TEXTAREA_PATTERNS = /description|subtitle|details|bio|paragraph|quote|story|summary|text/i;
@@ -35,7 +42,7 @@ function groupEntries(entries: ReturnType<typeof buildFieldEntries>) {
   return [...map.entries()];
 }
 
-export default function PageEditor({ config, onChange }: PageEditorProps) {
+export default function PageEditor({ config, onChange, onClose }: PageEditorProps) {
   const [tab, setTab] = useState<'text' | 'images'>('text');
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -82,30 +89,45 @@ export default function PageEditor({ config, onChange }: PageEditorProps) {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-3">
-        <div className="text-sm font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5">
+        <div
+          className="shrink-0 text-sm font-semibold"
+          style={{ fontFamily: 'var(--font-display)' }}
+        >
           Customize
         </div>
-        <div className="flex gap-1 rounded-full bg-[var(--app-surface-hover)] p-1">
+        <div className="flex items-center gap-1">
+          <div className="flex rounded-full bg-[var(--app-surface-hover)] p-0.5">
+            <button
+              onClick={() => setTab('text')}
+              aria-pressed={tab === 'text'}
+              className={cn(
+                'flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors',
+                tab === 'text' ? 'bg-[var(--app-fg)] text-[var(--app-bg)]' : 'text-[var(--app-muted)]'
+              )}
+            >
+              <Type size={12} />
+              Text
+            </button>
+            <button
+              onClick={() => setTab('images')}
+              aria-pressed={tab === 'images'}
+              className={cn(
+                'flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors',
+                tab === 'images' ? 'bg-[var(--app-fg)] text-[var(--app-bg)]' : 'text-[var(--app-muted)]'
+              )}
+            >
+              <ImageIcon size={12} />
+              Images
+            </button>
+          </div>
           <button
-            onClick={() => setTab('text')}
-            className={cn(
-              'flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-colors',
-              tab === 'text' ? 'bg-[var(--app-fg)] text-[var(--app-bg)]' : 'text-[var(--app-muted)]'
-            )}
+            onClick={onClose}
+            aria-label="Close customize panel"
+            title="Close"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--app-muted)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-fg)]"
           >
-            <Type size={12} />
-            Text
-          </button>
-          <button
-            onClick={() => setTab('images')}
-            className={cn(
-              'flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-colors',
-              tab === 'images' ? 'bg-[var(--app-fg)] text-[var(--app-bg)]' : 'text-[var(--app-muted)]'
-            )}
-          >
-            <ImageIcon size={12} />
-            Images
+            <X size={15} />
           </button>
         </div>
       </div>

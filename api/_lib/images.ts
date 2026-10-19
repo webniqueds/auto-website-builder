@@ -502,23 +502,104 @@ export async function fetchNicheImages(
   return result;
 }
 
-function findNicheKey(niche: string): string {
-  const lower = niche.toLowerCase();
-  const nicheKeywords: Record<string, string[]> = {
-    'coffee shop': ['coffee', 'cafe', 'espresso', 'roast', 'brew'],
-    'architecture studio': ['architecture', 'architect', 'building', 'structural'],
-    'gym': ['gym', 'fitness', 'strength', 'training', 'workout'],
-    'restaurant': ['restaurant', 'dining', 'food', 'cuisine', 'chef'],
-    'ai startup': ['ai', 'startup', 'machine learning', 'ml', 'tech', 'saas'],
-    'interior design': ['interior', 'decor', 'furnishing', 'design studio'],
-    'fashion brand': ['fashion', 'clothing', 'apparel', 'wear', 'boutique'],
-    'photography studio': ['photo', 'photography', 'camera', 'portrait', 'shoot'],
-    'law firm': ['law', 'legal', 'attorney', 'lawyer', 'litigation', 'advocate'],
-    'medical': ['medical', 'health', 'clinic', 'doctor', 'hospital', 'dental'],
-  };
+/**
+ * Niche vocabulary -> curated photo pool.
+ *
+ * Keys must be one of the pools actually defined in NICHE_IMAGES below;
+ * anything else silently degrades to the generic office shot.
+ *
+ * Matching is on **word boundaries**, not raw substrings. Substring matching
+ * silently mis-routed real businesses: "hair salon" contains "ai", so every
+ * salon, nail bar and car detailer was being served AI-startup photography.
+ * Longer keywords also score higher, so specific intents beat generic ones
+ * ("coffee shop" beats "cafe", "plumber" beats "cleaning").
+ *
+ * Where a niche has no pool of its own it is mapped to the closest one whose
+ * photography is in the right visual register. Configuring
+ * UNSPLASH_ACCESS_KEY upgrades this to a real per-brief search.
+ */
+const NICHE_KEYWORDS: Record<string, string[]> = {
+  // Food and drink
+  'coffee shop': ['coffee', 'cafe', 'cafeteria', 'espresso', 'roastery', 'bakery', 'baker', 'bubble tea', 'tea house'],
+  restaurant: ['restaurant', 'dining', 'cuisine', 'chef', 'bistro', 'eatery', 'catering', 'food truck', 'pizzeria', 'sushi', 'tandoor', 'food'],
+  // Health and body
+  medical: ['medical', 'health', 'clinic', 'doctor', 'hospital', 'dental', 'dentist', 'orthodontic', 'physio', 'physiotherapy', 'optometrist', 'veterinary', 'vet', 'chiropractic', 'psychologist', 'dermatology', 'aesthetic clinic'],
+  gym: ['gym', 'fitness', 'yoga', 'pilates', 'crossfit', 'boxing', 'martial arts', 'dance', 'zumba', 'swimming', 'workout', 'strength training'],
+  // Shop interiors: salons, furniture, rooms
+  'interior design': ['interior', 'decor', 'furnishing', 'furniture', 'upholstery', 'carpentry', 'joiner', 'kitchen', 'renovation', 'salon', 'barber', 'spa', 'nails', 'manicure', 'beauty', 'skincare', 'tattoo', 'school', 'academy', 'tutor', 'tutoring', 'education', 'learning', 'course', 'preschool', 'kindergarten', 'daycare', 'childcare', 'coaching', 'pet grooming', 'pet care', 'dog boarding', 'kennel', 'pet shop'],
+  // Built environment: buildings, trades, vehicles, land
+  'architecture studio': ['architecture', 'architect', 'building', 'construction', 'builder', 'contractor', 'roofing', 'plumbing', 'plumber', 'electrician', 'hvac', 'solar', 'painting', 'landscaping', 'landscape', 'garden', 'lawn', 'pest control', 'cleaning service', 'housekeeping', 'maid', 'automotive', 'auto', 'car', 'vehicle', 'garage', 'mechanic', 'car detailing', 'tyre', 'tire', 'driving school', 'farm', 'agriculture', 'farmer', 'dairy', 'nursery'],
+  // Professional offices
+  'law firm': ['law', 'legal', 'attorney', 'lawyer', 'litigation', 'advocate', 'barrister', 'accounting', 'accountant', 'bookkeeping', 'tax', 'payroll', 'cpa', 'financial advisor', 'wealth', 'insurance', 'mortgage', 'investment', 'real estate', 'realtor', 'property', 'housing', 'charity', 'nonprofit', 'ngo', 'volunteer', 'community', 'church', 'temple', 'mosque'],
+  // Software and modern business
+  'ai startup': ['ai', 'artificial intelligence', 'startup', 'machine learning', 'ml', 'saas', 'software', 'developer', 'devops', 'analytics', 'fintech', 'coworking', 'consulting', 'recruitment', 'tech', 'technology', 'platform'],
+  // Retail and product
+  'fashion brand': ['fashion', 'clothing', 'apparel', 'wear', 'boutique', 'tailor', 'textile', 'jewelry', 'jewellery', 'shoe', 'accessories', 'ecommerce', 'e-commerce', 'store', 'shop', 'retail', 'commerce', 'marketplace', 'wholesale', 'candle', 'gift'],
+  // Events, creative and hospitality.
+  // "studio" is deliberately absent: it is far too generic and hijacked every
+  // "yoga studio" / "dance studio" / "recording studio" into the photography
+  // pool. The specific compounds are listed instead.
+  'photography studio': ['photography', 'photographer', 'photo', 'camera', 'film', 'video production', 'production', 'creative', 'design', 'branding', 'agency', 'advertising', 'marketing', 'seo', 'event', 'wedding', 'party', 'planner', 'florist', 'flower', 'cake', 'hotel', 'resort', 'hostel', 'travel', 'tour', 'tourism', 'holiday', 'guesthouse', 'music', 'dj', 'entertainment', 'photo studio', 'recording studio', 'dance studio', 'art studio', 'music studio', 'design studio', 'creative studio'],
+};
 
-  for (const [key, keywords] of Object.entries(nicheKeywords)) {
-    if (keywords.some((kw) => lower.includes(kw))) return key;
+/** Pool keys that NICHE_KEYWORDS is allowed to route to. */
+const VALID_POOL_KEYS = new Set(Object.keys(NICHE_IMAGES));
+
+/**
+ * Splits a niche into comparable word tokens.
+ */
+function tokenize(niche: string): string[] {
+  return niche
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/**
+ * Resolves a free-text niche to a curated pool key.
+ *
+ * Longest keyword wins, so specific intents beat generic ones
+ * ("coffee shop" over "cafe", "plumber" over "cleaning").
+ */
+export function findNicheKey(niche: string): string {
+  const lower = (niche || '').toLowerCase();
+  if (!lower.trim()) return 'default';
+  const tokens = new Set(tokenize(niche));
+
+  let bestKey = '';
+  let bestScore = 0;
+
+  for (const [key, keywords] of Object.entries(NICHE_KEYWORDS)) {
+    // A keyword list pointing at a pool that does not exist would route every
+    // match straight to the generic fallback, so skip it defensively.
+    if (!VALID_POOL_KEYS.has(key)) continue;
+
+    for (const kw of keywords) {
+      let score = 0;
+      if (kw.includes(' ')) {
+        // Multi-word keyword must match as an adjacent phrase.
+        if (lower.includes(kw)) score = kw.length * 2;
+      } else if (tokens.has(kw)) {
+        // Single word must match a whole token, never a fragment.
+        score = kw.length;
+      } else if (kw.length >= 4) {
+        // Compound forms: "barbershop" -> barber, "automotive" -> auto,
+        // "plumbing" -> plumb. Requires the whole token to start with the
+        // keyword and a 4-character floor, so short words like "ai" can
+        // never match a fragment the way raw substring matching did.
+        for (const token of tokens) {
+          if (token.startsWith(kw) && token.length > kw.length) {
+            score = Math.max(score, kw.length - 0.5);
+          }
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestKey = key;
+      }
+    }
   }
-  return 'default';
+
+  return VALID_POOL_KEYS.has(bestKey) ? bestKey : 'default';
 }

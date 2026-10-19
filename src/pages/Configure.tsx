@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ChevronRight, AlertTriangle } from 'lucide-react';
 import { getTemplate } from '../templates/index';
 import { palettes, nicheSuggestions } from '../data/palettes';
 import PaletteSelector from '../components/PaletteSelector';
+import { saveDraft, loadDraft } from '../lib/buildDraft';
 import type { PalettePreset } from '../types';
 
 const STEPS = [
@@ -18,11 +19,34 @@ export default function Configure() {
   const navigate = useNavigate();
   const template = templateId ? getTemplate(templateId) : undefined;
 
+  // Restore a previous attempt so a sign-in interruption (or an accidental
+  // reload) never costs the visitor their typed answers.
+  const restored = useMemo(
+    () => (templateId ? loadDraft(templateId) : null),
+    [templateId]
+  );
+
   const [step, setStep] = useState(1);
-  const [niche, setNiche] = useState('');
-  const [palette, setPalette] = useState<PalettePreset | null>(null);
-  const [description, setDescription] = useState('');
-  const [additionalInstructions, setAdditionalInstructions] = useState('');
+  const [niche, setNiche] = useState(restored?.niche ?? '');
+  const [palette, setPalette] = useState<PalettePreset | null>(
+    (restored?.palette as PalettePreset) ?? null
+  );
+  const [description, setDescription] = useState(restored?.description ?? '');
+  const [additionalInstructions, setAdditionalInstructions] = useState(
+    restored?.additionalInstructions ?? ''
+  );
+
+  // Mirror every keystroke so the draft is always recoverable.
+  useEffect(() => {
+    if (!templateId || !niche.trim() && !description.trim()) return;
+    saveDraft({
+      templateId,
+      niche,
+      palette,
+      description,
+      additionalInstructions,
+    });
+  }, [templateId, niche, palette, description, additionalInstructions]);
 
   const canSubmit = useMemo(
     () => niche.trim().length > 0 && palette !== null && description.trim().length > 0,

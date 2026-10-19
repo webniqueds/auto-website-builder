@@ -153,6 +153,64 @@ interface MemoryStore {
 const store: MemoryStore = { projects: new Map(), purchases: new Map(), plans: new Map(), users: new Map() };
 
 // ---------------------------------------------------------------------------
+// Guest usage (anonymous "try it once" accounting)
+// ---------------------------------------------------------------------------
+
+/**
+ * Anonymous usage counters, keyed by the signed guest cookie id (or by IP for
+ * a visitor who cleared or forged their cookie).
+ *
+ * This is the server's record of how much free work someone has taken. It has
+ * to live server-side: the browser's copy can be deleted at will.
+ */
+export interface StoredGuestUsage {
+  _id: string;
+  generations: number;
+  updatedAt: number;
+}
+
+const guestUsage = new Map<string, StoredGuestUsage>();
+
+export async function getGuestUsage(id: string): Promise<StoredGuestUsage | null> {
+  return withFallback(
+    async () => {
+      const { db } = await getCollections();
+      return await db
+        .collection<StoredGuestUsage>('guest_usage')
+        .findOne({ _id: id } as Filter<StoredGuestUsage>);
+    },
+    () => guestUsage.get(id) ?? null
+  );
+}
+
+export async function setGuestUsage(doc: StoredGuestUsage): Promise<StoredGuestUsage> {
+  await withFallback(
+    async () => {
+      const { db } = await getCollections();
+      await db
+        .collection<StoredGuestUsage>('guest_usage')
+        .updateOne({ _id: doc._id } as Filter<StoredGuestUsage>, { $set: doc }, { upsert: true });
+    },
+    () => {
+      guestUsage.set(doc._id, { ...doc });
+    }
+  );
+  return doc;
+}
+
+export async function deleteGuestUsage(id: string): Promise<void> {
+  await withFallback(
+    async () => {
+      const { db } = await getCollections();
+      await db.collection<StoredGuestUsage>('guest_usage').deleteOne({ _id: id } as Filter<StoredGuestUsage>);
+    },
+    () => {
+      guestUsage.delete(id);
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Projects
 // ---------------------------------------------------------------------------
 

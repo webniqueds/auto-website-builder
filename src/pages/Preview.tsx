@@ -13,13 +13,16 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { getProject, updateProject } from '../lib/storage';
-import { editSite, generateSiteV2 } from '../lib/ai';
+import { editSite, generateSiteV2, isAuthError } from '../lib/ai';
 import PreviewFrame from '../components/PreviewFrame';
 import EditableCommand from '../components/EditableCommand';
 import VersionHistory from '../components/VersionHistory';
 import UpgradeModal from '../components/UpgradeModal';
 import PageEditor from '../components/PageEditor';
-import { hasPurchaseAccess, getCredits, spendCredit, spendHalfCredit, ensureInitialCredits } from '../lib/plans';
+import SignInGate from '../components/SignInGate';
+import type { GateReason } from '../components/SignInGate';
+import { useAccess } from '../lib/access';
+import { hasPurchaseAccess, getCredits, spendCredit, spendHalfCredit, ensureInitialCredits, hasCreditsForWebsite, hasCreditsForEdit } from '../lib/plans';
 import { buildSiteHtml, downloadSiteHtml } from '../lib/exportSite';
 import type { SiteConfig } from '../types';
 
@@ -37,11 +40,13 @@ export default function Preview() {
   const [showHistory, setShowHistory] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
+  const [gate, setGate] = useState<GateReason | null>(null);
   const [rev, setRev] = useState(0);
   const [versions, setVersions] = useState(project?.versions ?? []);
   const [currentVersion, setCurrentVersion] = useState(project?.currentVersion ?? 0);
   const variationRef = useRef(1);
   const commitRef = useRef<number>(0);
+  const access = useAccess(hasCreditsForWebsite());
 
   useEffect(() => {
     if (project) {
@@ -61,6 +66,19 @@ export default function Preview() {
     return () => window.clearTimeout(commitRef.current);
   }, []);
 
+  // The preview runs in an iframe with no access to this page's state, so a
+  // signed-out visitor tapping "Sign in to edit" inside it asks the parent to
+  // open the dialog.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'wb:signin-required') {
+        setGate((event.data.action as GateReason) ?? 'customize');
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   const handleConfigChange = useCallback(
     (next: SiteConfig) => {
       setConfig(next);
@@ -77,10 +95,14 @@ export default function Preview() {
   const handleEdit = useCallback(
     async (change: string) => {
       if (!config || !project || isProcessing) return;
+      if (!access.canCustomize) {
+        setGate('customize');
+        return;
+      }
 
-      // Credit gate — AI edits cost 0.5 credits.
+      // Credit gate — an AI edit costs 0.5 credits.
       ensureInitialCredits();
-      if (getCredits() <= 0) {
+      if (!hasCreditsForEdit()) {
         setShowUpgrade(true);
         return;
       }
@@ -115,6 +137,10 @@ export default function Preview() {
         spendHalfCredit();
         setNotice({ type: 'success', text: 'Edit applied' });
       } catch (err) {
+        if (isAuthError(err)) {
+          setGate('customize');
+          return;
+        }
         setNotice({
           type: 'error',
           text: err instanceof Error ? err.message : 'Edit failed. Please try again.',
@@ -123,15 +149,21 @@ export default function Preview() {
         setIsProcessing(false);
       }
     },
-    [config, project, isProcessing, versions]
+    [config, project, isProcessing, versions, access.canCustomize]
   );
 
   const handleRegenerate = useCallback(async () => {
     if (!project || !config || isRegenerating) return;
 
+    // Regenerating is customizing an existing site, so it needs an account.
+    if (!access.canCustomize) {
+      setGate('customize');
+      return;
+    }
+
     // Credit gate — Regeneration costs 1 credit (same as a new generation).
     ensureInitialCredits();
-    if (getCredits() <= 0) {
+    if (!hasCreditsForWebsite()) {
       setShowUpgrade(true);
       return;
     }
@@ -172,6 +204,12 @@ export default function Preview() {
       spendCredit();
       setNotice({ type: 'success', text: 'Site regenerated' });
     } catch (err) {
+      // The API refuses anonymous customization, so surface the sign-in
+      // dialog rather than a dead-end error if the session lapsed.
+      if (isAuthError(err)) {
+        setGate('customize');
+        return;
+      }
       setNotice({
         type: 'error',
         text: err instanceof Error ? err.message : 'Regeneration failed. Please try again.',
@@ -179,7 +217,7 @@ export default function Preview() {
     } finally {
       setIsRegenerating(false);
     }
-  }, [project, config, isRegenerating, versions]);
+  }, [project, config, isRegenerating, versions, access.canCustomize]);
 
   const handleRestore = useCallback(
     (versionId: string) => {
@@ -200,6 +238,12 @@ export default function Preview() {
 
   const handleExport = useCallback(async () => {
     if (!config || !project || exporting) return;
+    // Downloading is the moment the site becomes the visitor's own, so it is
+    // the one thing a guest cannot do.
+    if (!access.canDownload) {
+      setGate('download');
+      return;
+    }
     if (!hasPurchaseAccess()) {
       setShowUpgrade(true);
       return;
@@ -213,7 +257,23 @@ export default function Preview() {
     } finally {
       setExporting(false);
     }
-  }, [config, project, exporting]);
+  }, [config, project, exporting, access.canDownload]);
+
+  const handleToggleEditMode = useCallback(() => {
+    if (!access.canCustomize) {
+      setGate('customize');
+      return;
+    }
+    setEditMode((m) => !m);
+  }, [access.canCustomize]);
+
+  const handleToggleEditor = useCallback(() => {
+    if (!access.canCustomize) {
+      setGate('customize');
+      return;
+    }
+    setShowEditor((s) => !s);
+  }, [access.canCustomize]);
 
   const handleSave = useCallback(() => {
     if (!project || !config) return;
@@ -292,7 +352,8 @@ export default function Preview() {
           </a>
 
           <button
-            onClick={() => setEditMode((m) => !m)}
+            onClick={handleToggleEditMode}
+            title={access.canCustomize ? 'Edit text and images on the page' : 'Sign in to customize'}
             className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
               editMode
                 ? 'bg-[var(--app-fg)] text-[var(--app-bg)]'
@@ -304,7 +365,8 @@ export default function Preview() {
           </button>
 
           <button
-            onClick={() => setShowEditor((s) => !s)}
+            onClick={handleToggleEditor}
+            title={access.canCustomize ? 'Edit every field' : 'Sign in to customize'}
             className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
               showEditor
                 ? 'bg-[var(--app-fg)] text-[var(--app-bg)]'
@@ -408,18 +470,42 @@ export default function Preview() {
       {/* Customize drawer */}
       <AnimatePresence>
         {showEditor && config && (
-          <motion.div
-            initial={{ x: 340 }}
-            animate={{ x: 0 }}
-            exit={{ x: 340 }}
-            transition={{ type: 'tween', duration: 0.25 }}
-            className="fixed inset-y-0 right-0 z-40 w-[360px] max-w-[92vw] border-l border-[var(--app-border)] bg-[var(--app-bg)] shadow-2xl"
-            style={{ top: 64 }}
-          >
-            <PageEditor config={config} onChange={handleConfigChange} />
-          </motion.div>
+          <>
+            {/* Scrim: makes it obvious the page behind is inactive, and gives a
+                click-anywhere-outside way to close. */}
+            <motion.div
+              key="editor-scrim"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowEditor(false)}
+              className="fixed inset-0 z-[44] bg-black/20"
+            />
+            <motion.div
+              key="editor-drawer"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'tween', duration: 0.22 }}
+              role="dialog"
+              aria-label="Customize your site"
+              className="fixed inset-y-0 right-0 z-[45] flex w-[380px] max-w-[94vw] flex-col border-l border-[var(--app-border)] bg-[var(--app-bg)] shadow-2xl"
+            >
+              <PageEditor
+                config={config}
+                onChange={handleConfigChange}
+                onClose={() => setShowEditor(false)}
+              />
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
+
+      <SignInGate
+        open={gate !== null}
+        reason={gate ?? 'customize'}
+        onClose={() => setGate(null)}
+      />
 
       <UpgradeModal
         open={showUpgrade}

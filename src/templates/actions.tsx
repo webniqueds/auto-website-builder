@@ -2,6 +2,41 @@ import React from 'react';
 import type { SiteConfig } from '../types';
 
 /**
+ * Injects a template's typography into the page.
+ *
+ * Every renderer is built from inline styles, which makes it easy for the
+ * whole set to collapse into one type voice - most of them ended up in Inter
+ * with no display face at all, so the templates read as the same site in
+ * different colours. This emits a single scoped rule so a template can own a
+ * heading face without restyling every element by hand, and it travels
+ * through both the live preview and the static export untouched.
+ */
+export function TemplateType({
+  scope,
+  heading,
+  body,
+  mono,
+}: {
+  scope: string;
+  /** Font stack for headings and display copy. */
+  heading: string;
+  /** Font stack for body copy; usually the inherited default. */
+  body?: string;
+  /** Font stack for labels, prices and other numerals. */
+  mono?: string;
+}) {
+  const sel = `#${scope}`;
+  const css = [
+    `${sel} h1,${sel} h2,${sel} h3,${sel} h4{font-family:${heading}}`,
+    body ? `${sel} p,${sel} li,${sel} span,${sel} a,${sel} div{font-family:${body}}` : '',
+    mono ? `${sel} .tpl-mono{font-family:${mono}}` : '',
+  ]
+    .filter(Boolean)
+    .join('');
+  return <style>{css}</style>;
+}
+
+/**
  * Shared behavior for the generated sites' interactive elements.
  * Buttons resolve to real actions — booking URLs, phone/email links, or
  * smooth-scrolling to a section — instead of being inert <button>s.

@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage, getSectionImages } from '../../lib/images';
-import { SiteCtaButton } from '../actions';
+import { SiteCtaButton, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -26,7 +26,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const productImages = getSectionImages(config, 'product', products?.items?.length || 4, FALLBACK_PRODUCTS);
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-commerce" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-commerce" heading={"'Poppins', sans-serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '16px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.muted}18` }}>
         <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.5px' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 32, alignItems: 'center', fontSize: 14, fontWeight: 500 }}>

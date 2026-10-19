@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage, getSectionImages } from '../../lib/images';
-import { SiteCtaButton, PhoneLink, EmailLink } from '../actions';
+import { SiteCtaButton, PhoneLink, EmailLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -33,7 +33,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const galleryImages = getSectionImages(config, 'gallery', 4, FALLBACK_GALLERY);
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', Georgia, serif" }}>
+    <div id="tpl-petals" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', Georgia, serif" }}>
+      <TemplateType scope="tpl-petals" heading={"'Playfair Display', Georgia, serif"} body={"'Inter', Georgia, serif"} />
       <nav style={{ padding: '22px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.accent}22` }}>
         <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, fontWeight: 700, letterSpacing: '-0.2px' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 30, alignItems: 'center', fontSize: 14, fontWeight: 500, color: theme.muted }}>

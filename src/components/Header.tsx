@@ -13,9 +13,10 @@ import {
 } from '@clerk/clerk-react';
 import { cn } from '../lib/utils';
 import { setSyncUser, fetchUserState, setTokenGetter } from '../lib/serverSync';
-import { setCredits, mergeRemotePurchases } from '../lib/plans';
+import { setCredits, mergeRemotePurchases, getCredits, setIsAdmin } from '../lib/plans';
 
 const navItems = [
+  { to: '/home', label: 'Home' },
   { to: '/', label: 'Templates' },
   { to: '/projects', label: 'My Projects' },
   { to: '/pricing', label: 'Pricing' },
@@ -46,6 +47,9 @@ function SyncUser() {
     if (userId) {
       void fetchUserState(userId).then((state) => {
         if (!state) return;
+        // Mirror the server's admin verdict so the UI stops charging and
+        // blocking this account. The server re-checks it on every request.
+        setIsAdmin(Boolean(state.isAdmin));
         // Server credit balance is authoritative — overwrite local.
         setCredits(state.credits);
         // Merge in any purchases made on other devices.
@@ -94,6 +98,52 @@ function AdminLink() {
   );
 }
 
+/**
+ * Live credit balance.
+ *
+ * Subscribes to the `credits-changed` event the credit ledger fires, so the
+ * number updates immediately after a purchase rather than only on reload.
+ */
+function CreditBalance() {
+  const [credits, setCredits] = useState(() => {
+    try {
+      return getCredits();
+    } catch {
+      return 0;
+    }
+  });
+
+  useEffect(() => {
+    const update = () => {
+      try {
+        setCredits(getCredits());
+      } catch {
+        setCredits(0);
+      }
+    };
+    update();
+    window.addEventListener('credits-changed', update);
+    window.addEventListener('storage', update);
+    return () => {
+      window.removeEventListener('credits-changed', update);
+      window.removeEventListener('storage', update);
+    };
+  }, []);
+
+  const rounded = Math.round(credits * 10) / 10;
+  return (
+    <NavLink
+      to="/pricing"
+      title={`${rounded} credit${rounded === 1 ? '' : 's'} available`}
+      className="flex items-center gap-1.5 rounded-full border border-[#F79A1B]/30 bg-[#F79A1B]/10 px-3 py-1.5 text-[12px] font-semibold text-[#B45309] transition-colors hover:bg-[#F79A1B]/20"
+    >
+      <Sparkles size={13} />
+      <span className="tabular-nums">{rounded}</span>
+      <span className="hidden sm:inline">credit{rounded === 1 ? '' : 's'}</span>
+    </NavLink>
+  );
+}
+
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -118,12 +168,11 @@ export default function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50"
+      className="sticky top-0 z-50 border-b border-[var(--app-border)] shadow-[0_1px_0_rgba(0,0,0,0.04),0_6px_16px_-10px_rgba(0,0,0,0.25)]"
       style={{
-        background: 'rgba(248,247,244,0.85)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        borderBottom: '1px solid rgba(0,0,0,0.06)',
+        // Solid white against the warm page background: the boundary between
+        // app chrome and page content is always visible, even mid-scroll.
+        background: 'var(--app-surface)',
       }}
     >
       <SyncUser />
@@ -162,15 +211,9 @@ export default function Header() {
           <AdminLink />
         </nav>
 
-        {/* Right: Auth + Settings + mobile hamburger */}
+        {/* Right: credits + auth + mobile menu */}
         <div className="flex items-center gap-2">
-          <NavLink
-            to="/pricing"
-            className="hidden items-center gap-1 rounded-full bg-[#F79A1B]/10 px-3 py-1.5 text-[12px] font-semibold text-[#B45309] transition-colors hover:bg-[#F79A1B]/20 sm:flex"
-          >
-            <Sparkles size={13} />
-            Credits
-          </NavLink>
+          <CreditBalance />
 
           {authBlock}
 

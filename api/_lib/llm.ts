@@ -42,6 +42,21 @@ const OPENROUTER_BUDGET_MS = 45_000;
  * Runs a list of provider calls in order, returning the first success.
  * Each call is aborted when its share of the budget runs out.
  */
+/**
+ * A provider can resolve successfully with nothing in it - some gateways
+ * return HTTP 200 and an empty completion when a prompt is too long or is
+ * refused. Treating that as a win hands the caller an empty string and the
+ * build silently degrades, so an empty answer is treated as a failure and the
+ * next provider gets a turn.
+ */
+function assertUsable(content: string, provider: string): string {
+  const trimmed = (content ?? '').trim();
+  if (!trimmed) {
+    throw new Error('[empty completion] provider returned no content');
+  }
+  return content;
+}
+
 export async function runWithFallback(calls: LlmCall[]): Promise<LlmResult> {
   const start = Date.now();
   const lastErrors: string[] = [];
@@ -57,7 +72,7 @@ export async function runWithFallback(calls: LlmCall[]): Promise<LlmResult> {
     const timer = setTimeout(() => controller.abort(), budget);
 
     try {
-      const content = await call.run(controller.signal);
+      const content = assertUsable(await call.run(controller.signal), call.name);
       clearTimeout(timer);
       console.log(`[llm] "${call.name}" succeeded`);
       return { source: call.name, content };
@@ -101,7 +116,7 @@ export async function raceWithFallback(calls: LlmCall[]): Promise<LlmResult> {
       .run(controllers[i].signal)
       .then((content): LlmResult => {
         clearTimeout(timers[i]);
-        return { source: call.name, content };
+        return { source: call.name, content: assertUsable(content, call.name) };
       })
       .catch((err: Error) => {
         clearTimeout(timers[i]);

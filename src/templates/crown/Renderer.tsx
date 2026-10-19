@@ -1,7 +1,7 @@
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage, getSectionImages } from '../../lib/images';
-import { SiteCtaButton, PhoneLink } from '../actions';
+import { SiteCtaButton, PhoneLink, TemplateType } from '../actions';
 
 interface Props {
   config: SiteConfig;
@@ -36,7 +36,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const barberImages = getSectionImages(config, 'team', 3, FALLBACK_BARBERS);
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-crown" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-crown" heading={"'Bebas Neue', 'Oswald', sans-serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '20px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(201,164,92,0.25)' }}>
         <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '1.5px', textTransform: 'uppercase', fontFamily: "'Bebas Neue', 'Oswald', sans-serif" }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 30, alignItems: 'center', fontSize: 13, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px', color: theme.muted }}>

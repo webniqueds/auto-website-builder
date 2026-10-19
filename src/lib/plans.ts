@@ -22,7 +22,58 @@ export interface PurchaseRecord {
   exportAccess: boolean;
 }
 
+/**
+ * Credit economy — must stay identical to `api/_lib/credits.ts`, which the
+ * server enforces. The test suite asserts the two agree.
+ *
+ * The starting balance is 3 and a website costs 3, so a new account gets
+ * exactly one free site.
+ */
 export const FREE_START_CREDITS = 3;
+export const CREDIT_COST_WEBSITE = 3;
+export const CREDIT_COST_AI_EDIT = 0.5;
+
+/**
+ * Superadmins are not charged and are never blocked.
+ *
+ * Set from the server's own answer (`/api/me`), never from client input, so
+ * this only ever mirrors what the server already decided.
+ */
+const ADMIN_KEY = 'website-builder-is-admin';
+
+export function setIsAdmin(value: boolean): void {
+  try {
+    if (value) localStorage.setItem(ADMIN_KEY, '1');
+    else localStorage.removeItem(ADMIN_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
+export function isAdminUser(): boolean {
+  try {
+    return localStorage.getItem(ADMIN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks whether this balance can cover an action.
+ *
+ * Admins always pass. Otherwise the balance must actually cover the cost —
+ * with a website at 3 credits and a starting balance of 3, that means a new
+ * account can build exactly one site and no more.
+ */
+export function hasCreditsForWebsite(credits = getCredits()): boolean {
+  if (isAdminUser()) return true;
+  return credits >= CREDIT_COST_WEBSITE;
+}
+
+export function hasCreditsForEdit(credits = getCredits()): boolean {
+  if (isAdminUser()) return true;
+  return credits >= CREDIT_COST_AI_EDIT;
+}
 
 const PLANS_KEY = 'website-builder-plans';
 const CREDITS_KEY = 'website-builder-credits';
@@ -248,6 +299,8 @@ export function setCredits(value: number): void {
     // a round-trip through localStorage without being floored to 0.
     const rounded = Math.round(Math.max(0, value) * 10) / 10;
     localStorage.setItem(CREDITS_KEY, String(rounded));
+    // Announce the change so the header balance updates without a reload.
+    window.dispatchEvent(new CustomEvent('credits-changed', { detail: rounded }));
   } catch {
     // storage unavailable
   }
@@ -271,31 +324,37 @@ export function ensureInitialCredits(): boolean {
   return false;
 }
 
-/** Deducts 1 credit (used for a full new generation or a regeneration). */
+/** Deducts the cost of a full website build or regeneration (3 credits). */
 export function spendCredit(): number {
   ensureInitialCredits();
+  if (isAdminUser()) return getCredits();
   const current = getCredits();
-  if (current <= 0) return 0;
-  const next = current - 1;
+  if (current < CREDIT_COST_WEBSITE) return current;
+  const next = roundCredits(current - CREDIT_COST_WEBSITE);
   setCredits(next);
   // Fire-and-forget: tell the server so the balance is correct on other devices.
-  void pushCreditSpend(1);
+  void pushCreditSpend(CREDIT_COST_WEBSITE);
   return next;
 }
 
 /**
- * Deducts 0.5 credits (used for an AI edit command in the Preview editor).
- * Returns the new balance, or 0 if the user was already at zero.
+ * Deducts the cost of an AI edit command in the Preview editor.
+ * Returns the new balance, or the unchanged balance if the user cannot afford it.
  */
 export function spendHalfCredit(): number {
   ensureInitialCredits();
+  if (isAdminUser()) return getCredits();
   const current = getCredits();
-  if (current <= 0) return 0;
-  const next = Math.max(0, current - 0.5);
+  if (current < CREDIT_COST_AI_EDIT) return current;
+  const next = roundCredits(current - CREDIT_COST_AI_EDIT);
   setCredits(next);
   // Fire-and-forget: tell the server so the balance is correct on other devices.
-  void pushCreditSpend(0.5);
+  void pushCreditSpend(CREDIT_COST_AI_EDIT);
   return next;
+}
+
+function roundCredits(value: number): number {
+  return Math.round(Math.max(0, value) * 10) / 10;
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { listPurchases, getUser, incrementCreditsSpent } from './_lib/db.js';
+import { isAdminRequest } from './_lib/adminAuth.js';
 import { getVerifiedUserId } from './_lib/auth.js';
 
 const FREE_START_CREDITS = 3;
@@ -44,6 +45,9 @@ async function handleMe(req: VercelRequest, res: VercelResponse) {
 
     return res.status(200).json({
       credits,
+      // Surfaced to the client so an admin's UI can skip every paid gate. The
+      // server re-checks this independently, so a spoofed flag buys nothing.
+      isAdmin: await isAdminRequest(req),
       purchases: purchases.map(({ _id, userId: _u, ...rest }) => rest),
     });
   } catch (err) {

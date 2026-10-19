@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useParams } from 'react-router-dom';
 import { Pencil, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useUser } from '@clerk/clerk-react';
 import { getProject, updateProject } from '../lib/storage';
 import { fetchRemoteProject } from '../lib/serverSync';
 import { setPathValue, getPathValue, resizeImageForStorage } from '../lib/editConfig';
@@ -190,6 +191,28 @@ export default function PreviewSandbox() {
   }, [commitTextEdit]);
 
   const Renderer = project ? rendererMap[project.templateId] : undefined;
+  // Editing on the page is a customization feature, so it is available only
+  // to a signed-in visitor.
+  const { isSignedIn } = useUser();
+  const canEdit = isSignedIn === true;
+
+  // The sandbox runs inside an iframe and has no access to the parent's React
+  // state, so it asks the parent to open the sign-in dialog.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'wb:edit-request') setEditingSite(true);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+function notifyParentSignIn() {
+    try {
+      window.parent?.postMessage({ type: 'wb:signin-required', action: 'customize' }, '*');
+    } catch {
+      // Cross-origin parent (or opened standalone): nothing to notify.
+    }
+  }
 
   return (
     <div
@@ -248,18 +271,38 @@ export default function PreviewSandbox() {
       {/* Top edit toggle / instructions */}
       <AnimatePresence>
         {!editingSite ? (
-          <motion.button
-            key="edit-toggle"
-            initial={{ y: -40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -40, opacity: 0 }}
-            onClick={() => setEditingSite(true)}
-            className="fixed left-1/2 top-3 z-[60] flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold shadow-lg"
-            style={{ background: '#111111', color: '#fff', transform: 'translateX(-50%)' }}
-          >
-            <Pencil size={13} />
-            Edit on site
-          </motion.button>
+          canEdit ? (
+            <motion.button
+              key="edit-toggle"
+              initial={{ y: -40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -40, opacity: 0 }}
+              onClick={() => setEditingSite(true)}
+              className="fixed left-1/2 top-3 z-[60] flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold shadow-lg"
+              style={{ background: '#111111', color: '#fff', transform: 'translateX(-50%)' }}
+            >
+              <Pencil size={13} />
+              Edit on site
+            </motion.button>
+          ) : (
+            // Signed-out visitors still see their generated site, but editing
+            // is a customization feature and needs an account. The sandbox has
+            // no dialog of its own (it renders inside an iframe), so it posts
+            // the reason to the parent, which owns the sign-in UI.
+            <motion.div
+              key="signin-notice"
+              initial={{ y: -40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -40, opacity: 0 }}
+              data-testid="signin-notice"
+              onClick={() => notifyParentSignIn()}
+              className="fixed left-1/2 top-3 z-[60] flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold shadow-lg"
+              style={{ background: '#111111', color: '#fff', transform: 'translateX(-50%)' }}
+            >
+              <Pencil size={13} />
+              Sign in to edit
+            </motion.div>
+          )
         ) : (
           <motion.div
             key="edit-banner"

@@ -72,6 +72,11 @@ export interface Project {
   updatedAt: number;
   versions: ProjectVersion[];
   currentVersion: number;
+  /**
+   * Clerk user id this project belongs to. Absent or null means the site was
+   * built without an account and counts against the guest allowance.
+   */
+  ownerId?: string | null;
 }
 
 export interface ProjectVersion {

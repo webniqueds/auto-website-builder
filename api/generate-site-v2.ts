@@ -1,14 +1,23 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { callContentAI } from './_lib/llm.js';
-import { parseJsonResponse } from './_lib/groq.js';
 import { getApiTemplate } from './_lib/templates.js';
 import { buildCuratedImages } from './_lib/images.js';
+import { searchLivePhotos } from './_lib/photoSearch.js';
+import { runParser, runModifier, runPlacer } from './_lib/agents.js';
+import type { SiteBrief } from './_lib/intake.js';
+import { checkAllowance, allowanceMessage } from './_lib/guestLimit.js';
+import { isAdminRequest } from './_lib/adminAuth.js';
+import { getVerifiedUserId } from './_lib/auth.js';
+import {
+  trySpendCredits,
+  CREDIT_COST_WEBSITE,
+  insufficientCreditsMessage,
+} from './_lib/credits.js';
 
-const SYSTEM_PROMPT = `You are a world-class copywriter and content strategist. You tailor a website's existing content to a specific business.
+export const SYSTEM_PROMPT = `You are a world-class copywriter and content strategist. You tailor a website's existing content to a specific business.
 
 You will receive:
 - NICHE: the industry of the business
-- DESCRIPTION: the owner's description of the business
+- EXTRACTED: content the owner already wrote, recovered from their brief
 - BASELINE: the current content of the site, as a JSON object
 
 Return ONE valid JSON object that is a PARTIAL EDIT of the BASELINE.
@@ -16,23 +25,28 @@ Return ONE valid JSON object that is a PARTIAL EDIT of the BASELINE.
 How partial edits work:
 - Only include the fields whose content should CHANGE for this business.
 - Every field you omit keeps its current value from the BASELINE automatically.
-- If an entire section already fits the business, omit it entirely — do not restate it.
-- Arrays: include only the items you want to change (e.g. rename a service, tweak one testimonial). Omitted items keep their defaults. Never return a full copy of the array unchanged.
+- If an entire section already fits the business, omit it entirely — do not restate it.
+- Arrays: include only the items you want to change. Omitted items keep their defaults.
+
+THE EXTRACTED BLOCK IS THE OWNER'S OWN WORDS. It is source material, not a suggestion:
+- Headline, sub-headline, call-to-action, testimonial quotes, testimonial author names, service and feature names, phone numbers, emails and addresses MUST be reproduced EXACTLY. Never shorten, reword, translate, invent or drop them.
+- If the owner wrote a call-to-action, the button label MUST match it word for word.
+- If the owner listed services, features or reasons, keep every single one. Do not replace them with generic claims.
+- Square brackets such as [Clinic Name] or [Number] are placeholders the owner left unfilled. Replace each with a realistic invented value. NEVER print the brackets.
 
 RULES:
 1. Match the BASELINE structure exactly. Do not add or remove keys. Do not invent new section names.
 2. Every field you DO include must be realistic, specific, compelling content FOR THIS BUSINESS AND NICHE. No lorem ipsum, no leftover placeholder text.
 3. BE SHORT. This runs over a live API with a time budget, so brevity is a feature:
-   - tagline: 3-5 words. Section headings: 2-4 words. Buttons/CTA: 2-3 words.
+   - tagline: 3-5 words. Section headings: 2-4 words. Buttons/CTA: use the owner's exact wording.
    - descriptions/testimonials: ONE short sentence, at most 12 words each. No filler, no fluff.
-   - Arrays: output at most 2 changed items (missing items are kept from the BASELINE).
 4. When a field has an allowed-list comment (e.g. "pick one of: ..."), choose the most fitting value from that list.
 5. Never output URLs, image links, HTML, or code. Images are assigned automatically.
-6. brandName: use a name from the description if present, otherwise invent a believable business name for the niche. Only include it if it must change from the BASELINE.
+6. brandName: use the extracted business name if present, otherwise invent a believable business name for the niche.
 7. Numbers must be plain numbers (e.g. 2021, 120) without units or commas.
 8. Return ONLY the JSON object. No markdown fences, no explanation.
 9. Output compact JSON: no pretty-printing, no indentation, no line breaks, no commentary before or after. Start writing the JSON object as the very first character.
-10. Every extra token you generate delays the result. Change only what needs changing — the BASELINE already contains good content.`;
+10. Every extra token you generate delays the result. Change only what needs changing — the BASELINE already contains good content.`;
 
 // The system prompt enforces very short content and partial edits, so a
 // typical response is now only the changed fields (~150-350 tokens) instead
@@ -61,7 +75,7 @@ function variationDirection(variation: number): string {
 // Unlike a pure schema (which would show only "<string>" placeholders and
 // force the model to regenerate everything), we ship the REAL default values
 // as the baseline. The model sees good copy it can keep, and is told to
-// return a partial edit — only the fields that should change. This slashes
+// return a partial edit — only the fields that should change. This slashes
 // output tokens (only ~150-350 vs 600-800 for a full rebuild).
 // ============================================================
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -116,7 +130,7 @@ function serializeSpecLines(
         out.push(`${indent}  ${jsonLiteral(item)}`);
       }
     }
-    out.push(`${indent}]  // ${value.length} items in the BASELINE — keep the ones that fit, change the rest`);
+    out.push(`${indent}]  // ${value.length} items in the BASELINE — keep the ones that fit, change the rest`);
     return out;
   }
   if (isRecord(value)) {
@@ -139,7 +153,7 @@ function serializeSpecLines(
 
 function buildSchemaSpec(defaultContent: Record<string, unknown>): string {
   const enums = collectEnums(defaultContent.sections);
-  const lines: string[] = ['// BASELINE — the site current content. Return ONLY the fields to change.'];
+  const lines: string[] = ['// BASELINE — the site current content. Return ONLY the fields to change.'];
   lines.push('{');
   if (isRecord(defaultContent.site)) {
     lines.push(...serializeSpecLines(defaultContent.site, enums, 'site', '  '));
@@ -241,8 +255,126 @@ function fillImages(sectionId: string, deep: Record<string, unknown>, imageMap: 
 }
 
 // ============================================================
-// Assembly — merges AI copy into a renderer-safe SiteConfig
+// Assembly — merges AI copy into a renderer-safe SiteConfig
 // ============================================================
+// ============================================================
+// Brief intake —  baseline seeding
+//
+// The user's own words are FACTS, not copy to be polished. Seeding them into
+// the template baseline before the model runs means they are already in place
+// even if the model returns nothing usable, times out, or decides to change
+// something else entirely.
+// ============================================================
+/** Finds the first section a template actually has, trying each alias in order.
+ * Templates name these differently (`story` vs `about`, `booking` vs
+ * `contact`), so seeding has to follow the template rather than assume a name.
+ */
+function pickSection(
+  templateDefault: Record<string, unknown>,
+  aliases: string[]
+): Record<string, unknown> | undefined {
+  const sections = (templateDefault.sections as Record<string, unknown>) ?? {};
+  for (const alias of aliases) {
+    const candidate = sections[alias];
+    if (isRecord(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+/**
+ * Writes extracted facts into a template's default content so the model sees
+ * the real brief as the baseline it is editing.
+ */
+function seedBaselineWithBrief(
+  templateDefault: Record<string, unknown>,
+  sectionIds: string[],
+  brief: SiteBrief
+): void {
+  const site = (templateDefault.site as Record<string, unknown>) ?? {};
+  if (brief.brandName) site.brandName = brief.brandName;
+  if (brief.subheadline) site.tagline = brief.subheadline;
+  if (brief.cta) site.ctaPrimary = brief.cta;
+
+  // Hero: the owner's headline and sub-headline win over the template's.
+  const hero = pickSection(templateDefault, ['hero']);
+  if (hero) {
+    if (brief.headline) hero.title = brief.headline;
+    if (brief.subheadline) hero.subtitle = brief.subheadline;
+  }
+
+  // The owner's testimonials, verbatim, in any testimonials-style section.
+  if (brief.testimonials.length) {
+    const target = pickSection(templateDefault, [
+      'testimonials', 'reviews', 'socialProof', 'testimonial',
+    ]);
+    if (target) {
+      const items = brief.testimonials.map((t, i) => ({
+        id: `t-${i + 1}`,
+        quote: t.quote,
+        author: t.author,
+      }));
+      const existing = Array.isArray(target.items) ? target.items : [];
+      target.items = [...items, ...existing].slice(0, 4);
+    }
+  }
+
+  // The owner's "why choose us" points go into whichever section carries
+  // reasons/features, replacing generic placeholder claims.
+  if (brief.features.length) {
+    const target = pickSection(templateDefault, [
+      'features', 'whyChooseUs', 'highlights', 'benefits', 'advantages', 'values',
+    ]);
+    if (target) {
+      const items = brief.features.map((f, i) => ({
+        id: `feat-${i + 1}`,
+        title: f.title,
+        description: f.description,
+      }));
+      const existing = Array.isArray(target.items) ? target.items : [];
+      target.items = [...items, ...existing].slice(0, 6);
+    }
+  }
+
+  // Contact details the user actually supplied, in whichever section collects
+  // them. Only real values are written; placeholders are left to the model.
+  if (Object.keys(brief.contact).length) {
+    const target = pickSection(templateDefault, [
+      'contact', 'reservation', 'booking', 'location', 'cta', 'visit',
+    ]);
+    if (target) {
+      if (brief.contact.address) target.address = brief.contact.address;
+      if (brief.contact.phone) target.phone = brief.contact.phone;
+      if (brief.contact.email) target.email = brief.contact.email;
+    }
+  }
+
+  void sectionIds;
+}
+
+/**
+ * Merges extracted prose into the template's descriptive section so the
+ * owner can see their own words even before the model replies.
+ */
+function seedProseIntoAbout(
+  templateDefault: Record<string, unknown>,
+  brief: SiteBrief
+): void {
+  const text = brief.blocks.about?.replace(/\s+/g, ' ').trim();
+  if (!text || text.length < 40) return;
+
+  const target = pickSection(templateDefault, [
+    'about', 'story', 'company', 'intro', 'overview', 'philosophy',
+  ]);
+  if (!target) return;
+
+  // Templates spell the body copy differently; fill whichever exists.
+  const keys = ['body', 'description', 'text', 'content', 'copy', 'paragraph'];
+  const key = keys.find((k) => typeof target[k] === 'string') ?? 'body';
+  const current = typeof target[key] === 'string' ? (target[key] as string) : '';
+  if (current.length >= text.length) return;
+  target[key] = text;
+}
+
 function assembleSiteConfig(opts: {
   aiSections: unknown;
   nimSite: unknown;
@@ -297,7 +429,7 @@ function assembleSiteConfig(opts: {
 }
 
 // ============================================================
-// Instant mode — rule-based starter site, no AI call (~ms)
+// Instant mode — rule-based starter site, no AI call (~ms)
 // ============================================================
 interface InstantService {
   id: string;
@@ -460,13 +592,22 @@ function buildInstantSections(starter: InstantStarter, sectionIds: string[]): Re
 }
 
 // ============================================================
-// Main handler — streams real build progress to the client (SSE)
+// Main handler — streams real build progress to the client (SSE)
 // ============================================================
 function writeEvent(res: VercelResponse, event: Record<string, unknown>): void {
   try {
     if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`);
   } catch {
     // client may have disconnected mid-stream
+  }
+}
+
+/** Characters the modifier actually produced, for the progress display. */
+function modifierChars(result: { sections: Record<string, unknown>; site: Record<string, unknown> }): number {
+  try {
+    return JSON.stringify({ sections: result.sections, site: result.site }).length;
+  } catch {
+    return 0;
   }
 }
 
@@ -501,20 +642,58 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.end();
     }
 
+    // ---- Server-side enforcement of the one-free-site rule ----
+    // The browser hides these buttons for signed-out visitors, but that is a
+    // suggestion. This is the actual control: the allowance is counted here
+    // and keyed to a signed cookie, so clearing localStorage or calling the
+    // API directly does not hand out more free sites.
+    //
+    // `variation` marks a regeneration of a site the visitor already has,
+    // which counts as customizing rather than creating - so it needs an
+    // account outright, and never draws down the one-free-site allowance.
+    const isRegeneration = variation > 0;
+
+    // Superadmins build without limits and without spending credits.
+    const isAdmin = await isAdminRequest(req);
+    const userId = await getVerifiedUserId(req);
+
+    if (isAdmin) {
+      console.log('[v2] admin request — skipping allowance and credit checks');
+    }
+
+    const allowance = isAdmin
+      ? { allowed: true, authenticated: true, used: 0, limit: Number.POSITIVE_INFINITY }
+      : await checkAllowance(req, res, {
+          consume: false,
+          requireAuth: isRegeneration,
+        });
+
+    if (!allowance.allowed) {
+      const message = allowanceMessage(allowance);
+      console.log(`[v2] Blocked (${allowance.reason}) guest=${allowance.used}/${allowance.limit}`);
+      emit('error', {
+        message,
+        code: allowance.reason,
+        requiresAuth: true,
+        action: isRegeneration ? 'customize' : 'create',
+      });
+      return res.end();
+    }
+
     console.log(`[v2] Start: niche="${niche}", template="${templateId}", mode="${mode}"`);
 
     const theme = (palette?.theme as Record<string, string>) ?? {};
     const sectionIds = templateDef.metadata.sections;
     const templateDefault = templateDef.defaultContent as Record<string, unknown>;
 
-    emit('step', { step: 'prepare', message: 'Reading your business brief…' });
+    emit('step', { step: 'prepare', message: 'Reading your business brief⬦' });
 
     const assemble = (
       aiSections: Record<string, unknown>,
       siteFields: Record<string, unknown>,
       imageMap: Record<string, string>
     ): Record<string, unknown> => {
-      emit('step', { step: 'images', message: 'Matching niche imagery…' });
+      emit('step', { step: 'images', message: 'Matching niche imagery⬦' });
       const finalConfig = assembleSiteConfig({
         aiSections,
         nimSite: siteFields,
@@ -525,7 +704,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         niche,
         description: description || '',
       });
-      emit('step', { step: 'assembly', message: 'Assembling your site…' });
+      emit('step', { step: 'assembly', message: 'Assembling your site⬦' });
       return finalConfig;
     };
 
@@ -548,31 +727,98 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.end();
     }
 
-    const schemaSpec = buildSchemaSpec(templateDefault);
+    // ---- AGENT 1: PARSER ----
+    // Deterministic analysis and extraction. No tokens, no latency, and the
+    // visitor's own facts are written straight into the baseline, so they
+    // survive whatever happens to the model afterwards.
+    const { brief, schema: extracted, elapsedMs: parseMs } = await runParser({
+      niche,
+      description: description || '',
+      additionalInstructions: additionalInstructions || '',
+    });
+    if (brief.richness > 0) {
+      seedBaselineWithBrief(templateDefault, sectionIds, brief);
+      seedProseIntoAbout(templateDefault, brief);
+      console.log(
+        `[v2] parser ${parseMs}ms richness=${brief.richness.toFixed(2)} ` +
+          `headline=${Boolean(brief.headline)} cta=${Boolean(brief.cta)} ` +
+          `features=${brief.features.length} testimonials=${brief.testimonials.length} ` +
+          `contact=${Object.keys(brief.contact).length} placeholders=${brief.placeholders.length}`
+      );
+      emit('step', {
+        step: 'analyze',
+        message: `Read your brief — ${brief.testimonials.length} quote(s), ${brief.features.length} detail(s) found`,
+      });
+    }
+
+    // The baseline now carries the owner's content, so rebuild the spec.
+    const seededSpec = buildSchemaSpec(templateDefault);
+
+    // A richer brief means more sections genuinely need writing, so allow more
+    // output. Kept modest: a chatty model burns the cap on reasoning and gets
+    // truncated before it writes the JSON.
+    const tokenBudget = brief.richness > 0.5 ? 1200 : OUTPUT_TOKEN_BUDGET;
+
+    // Providers start returning empty completions when the prompt grows past
+    // their limit, and an empty completion means no content at all. Cap the
+    // extracted block so a very long paste can never blow the prompt up.
+    const EXTRACTED_CHAR_BUDGET = 2600;
+    const extractedForPrompt =
+      extracted && extracted.length > EXTRACTED_CHAR_BUDGET
+        ? `${extracted.slice(0, EXTRACTED_CHAR_BUDGET)}\n[... brief continues; earlier facts above are the priority]`
+        : extracted;
 
     const userMessage = `NICHE: ${niche}
-DESCRIPTION: ${description || '(no description given)'}
-${additionalInstructions ? `EXTRA DIRECTION: ${additionalInstructions}` : ''}
+${
+  extractedForPrompt
+    ? `${extractedForPrompt}\n`
+    : `DESCRIPTION: ${description || '(no description given)'}\n${
+        additionalInstructions ? `EXTRA DIRECTION: ${additionalInstructions}\n` : ''
+      }`
+}
 ${
   variationDirection(variation)
     ? `DIFFERENTIATION:
 ${variationDirection(variation)}
-This is a fresh attempt — write copy clearly different from any previous version: different tagline shape, different word choices, different numbers and specifics. Never reuse the exact same phrasing twice.
+This is a fresh attempt — write copy clearly different from any previous version: different tagline shape, different word choices, different numbers and specifics. Never reuse the exact same phrasing twice.
 `
     : ''
 }
-BASELINE (current content — return ONLY the fields to change):
-${schemaSpec}`;
+BASELINE (current content — return ONLY the fields to change):
+${seededSpec}`;
 
-    emit('step', { step: 'connect', message: 'Contacting the AI provider…' });
+    emit('step', { step: 'connect', message: 'Contacting the AI provider⬦' });
+
+    let chargedCredits = false;
+    let remainingAfterSpend: number | null = null;
+
+    // Announce the photo agent. It runs concurrently with the writer, so both
+    // are visibly in flight rather than the page appearing to stall.
+    emit('step', { step: 'images', message: 'Finding niche-matched photos…' });
+
+    // Kick off the photo search *now* so it overlaps the LLM call instead of
+    // queueing behind it. Wall-clock becomes max(ai, photos) rather than the
+    // sum, which is what keeps us inside the serverless budget.
+    const curatedImages = buildCuratedImages(niche, sectionIds, variation);
+    const photoSearch = searchLivePhotos(niche, description || '', { offset: variation })
+      .then((live) => ({ ...curatedImages, ...live }))
+      .catch(() => curatedImages);
 
     let writtenChars = 0;
     let lastTokenEmit = 0;
 
-    const { source, content } = await callContentAI(SYSTEM_PROMPT, userMessage, {
-      temperature: variation ? 0.9 : 0.8,
-      maxTokens: OUTPUT_TOKEN_BUDGET,
+    // ---- AGENT 2: MODIFIER ----
+    const modifier = await runModifier({
+      niche,
+      schema: extractedForPrompt,
+      baselineSpec: seededSpec,
+      systemPrompt: SYSTEM_PROMPT,
+      description: description || '',
+      additionalInstructions: additionalInstructions || '',
+      variation,
       priority,
+      temperature: variation ? 0.9 : 0.8,
+      maxTokens: tokenBudget,
       onToken: (delta) => {
         writtenChars += delta.length;
         const now = Date.now();
@@ -580,52 +826,106 @@ ${schemaSpec}`;
           lastTokenEmit = now;
           emit('progress', {
             step: 'writing',
-            message: `Writing your copy… ${writtenChars} characters, ${Math.round((now - startedAt) / 1000)}s`,
+            message: `Writing your copy⬦ ${writtenChars} characters, ${Math.round((now - startedAt) / 1000)}s`,
             chars: writtenChars,
             elapsedMs: now - startedAt,
           });
         }
       },
     });
-    console.log(`[v2] Content generated via "${source}"`);
+    const source = modifier.provider;
+    console.log(
+      `[v2] modifier via "${source}" ok=${modifier.ok}${modifier.reason ? ` (${modifier.reason})` : ''} in ${modifier.elapsedMs}ms`
+    );
 
-    let aiSections: Record<string, unknown> | null = null;
-    let siteFields: Record<string, unknown> | null = null;
-    let parsedOk = false;
-    try {
-      const parsed = parseJsonResponse(content);
-      parsedOk = true;
-      if (parsed) {
-        if (isRecord(parsed.sections)) aiSections = parsed.sections;
-        if (isRecord(parsed.site)) siteFields = parsed.site;
+    // Not every provider streams tokens, so a run can complete without ever
+    // emitting a progress event. Emitting the total here guarantees the writer
+    // agent always shows movement in the UI.
+    emit('progress', {
+      step: 'writing',
+      message: `Copy written — ${writtenChars || modifierChars(modifier)} characters`,
+      chars: writtenChars || modifierChars(modifier),
+      elapsedMs: Date.now() - startedAt,
+    });
+
+    // If the model produced nothing usable, do NOT throw away the brief. The
+    // baseline already holds the owner's headline, call-to-action, features
+    // and testimonials, so shipping that beats generic placeholder copy. Only
+    // when nothing was extracted do we fall back to instant content.
+    let placedSections: Record<string, unknown> = modifier.sections;
+    let placedSite: Record<string, unknown> = modifier.site;
+
+    if (!modifier.ok) {
+      if (brief.richness > 0) {
+        console.warn('[v2] Falling back to the brief-seeded baseline');
+        placedSections = {};
+        placedSite = {};
+      } else {
+        const starter = deriveInstantContent(niche, description || '');
+        placedSections = buildInstantSections(starter, sectionIds);
+        placedSite = {
+          brandName: starter.brandName,
+          tagline: starter.tagline,
+          description: description || `${starter.tagline} Serving customers with care and attention.`,
+          ctaPrimary: 'Get Started',
+          ctaSecondary: 'Learn More',
+        };
       }
-    } catch {
-      aiSections = null;
     }
 
-    // If the model output can't be parsed at all (truncation, weird output),
-    // fall back to deterministic instant content so the build never hangs.
-    // A well-formed partial edit that simply omits `sections` (i.e. "keep the
-    // baseline sections") is NOT a parse failure — it keeps every default.
-    if (!parsedOk) {
-      console.warn(
-        `[v2] AI content unparseable (${(content ?? '').length} chars): ${(content ?? '').trim().slice(0, 200)}`
-      );
-      const starter = deriveInstantContent(niche, description || '');
-      aiSections = buildInstantSections(starter, sectionIds);
-      siteFields = {
-        brandName: starter.brandName,
-        tagline: starter.tagline,
-        description: description || `${starter.tagline} Serving customers with care and attention.`,
-        ctaPrimary: 'Get Started',
-        ctaSecondary: 'Learn More',
-      };
+    // Curated sets are already in `photoSearch`; merge whatever the live
+    // search managed to fetch. The `.catch` guarantees this resolves even if
+    // the network layer explodes, so the build can never stall here.
+    const imageMap = await photoSearch;
+
+    // ---- AGENT 3: PLACER ----
+    // Maps the parser's facts and the modifier's patch onto the template's
+    // field paths and attaches images by key. Runs even when the modifier
+    // failed, so the visitor's own content still lands in the right slots.
+    emit('step', { step: 'assembly', message: 'Placing content and photos…' });
+    const finalConfig = runPlacer({
+      templateDefault,
+      sectionIds,
+      sections: placedSections,
+      site: placedSite,
+      imageMap,
+      theme,
+      niche,
+      description: description || '',
+    });
+
+    // ---- Charge the build ----
+    // A website costs 3 credits. Charged only once the site actually exists,
+    // so a failed or timed-out build never costs the visitor anything.
+    // Admins are exempt.
+    if (!isAdmin && userId) {
+      const spend = await trySpendCredits(userId, CREDIT_COST_WEBSITE);
+      if (!spend.ok) {
+        console.warn(`[v2] Insufficient credits: ${spend.balance} < ${spend.cost}`);
+        emit('error', {
+          message: insufficientCreditsMessage(CREDIT_COST_WEBSITE),
+          code: 'insufficient-credits',
+          requiresPayment: true,
+        });
+        return res.end();
+      }
+      console.log(`[v2] charged ${spend.cost} credits, ${spend.remaining} remaining`);
+      chargedCredits = true;
+      remainingAfterSpend = spend.remaining;
+    } else if (!isAdmin && !allowance.authenticated && !isRegeneration) {
+      // Anonymous visitor claiming the one free site.
+      await checkAllowance(req, res, { consume: true });
     }
 
-    const imageMap = buildCuratedImages(niche, sectionIds, variation);
-    const finalConfig = assemble(aiSections ?? {}, siteFields ?? {}, imageMap);
-
-    emit('result', { config: finalConfig, source, elapsedMs: Date.now() - startedAt });
+    emit('result', {
+      config: finalConfig,
+      source,
+      elapsedMs: Date.now() - startedAt,
+      creditsCharged: chargedCredits ? CREDIT_COST_WEBSITE : 0,
+      // The authoritative balance after this build. The client syncs to this
+      // rather than deducting locally, so the two can never disagree.
+      creditsRemaining: chargedCredits ? remainingAfterSpend : undefined,
+    });
     console.log('[v2] Done. Sections:', Object.keys(finalConfig.sections as Record<string, unknown>));
     return res.end();
   } catch (err) {

@@ -63,6 +63,44 @@ function repairJson(s: string): string {
   return s;
 }
 
+/**
+ * Returns the first balanced `{...}` span, ignoring braces inside strings.
+ * Scanning for a balanced pair rather than slicing to the last brace means a
+ * truncated tail can never break an object that was already written.
+ */
+function firstBalancedObject(text: string): string {
+  const start = text.indexOf('{');
+  if (start === -1) return text;
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      if (inString) escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  // Unbalanced: fall back to the tail, which closeDanglingJson can repair.
+  return text.slice(start);
+}
+
 export function parseJsonResponse(text: string): Record<string, unknown> {
   let cleaned = text.trim();
 
@@ -77,17 +115,85 @@ export function parseJsonResponse(text: string): Record<string, unknown> {
     cleaned = cleaned.replace(/^```(?:json)?\s*\n?/, '').replace(/\n?```\s*$/, '');
   }
 
-  // Extract first JSON object
-  const firstBrace = cleaned.indexOf('{');
-  const lastBrace = cleaned.lastIndexOf('}');
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+  // Parse as-is first: slicing to the last brace breaks a response whose tail
+  // was truncated after an already-complete object.
+  const attempts = (): string[] => [cleaned, firstBalancedObject(cleaned)];
+
+  for (const candidate of attempts()) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      /* try the next shape */
+    }
   }
 
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const repaired = repairJson(cleaned);
-    return JSON.parse(repaired);
+  const balanced = firstBalancedObject(cleaned);
+  for (const candidate of attempts()) {
+    try {
+      return JSON.parse(repairJson(candidate));
+    } catch {
+      /* try the next shape */
+    }
   }
+
+  // `repairJson` counts braces without regard for strings, so running it first
+  // can append a closing brace *inside* a truncated string. The string-aware
+  // repair goes first; repairJson is only the fallback for weirder shapes.
+  for (const candidate of [closeDanglingJson(balanced), repairJson(balanced)]) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      /* try the next repair */
+    }
+  }
+  // Nothing recoverable: hand back an empty object so the caller falls back
+  // to the seeded baseline rather than crashing the build.
+  return {};
+}
+
+/**
+ * Closes an object that was truncated mid-write.
+ *
+ * Walks the text tracking string and nesting state, then appends whatever
+ * closers are outstanding. Only complete `"key": value` pairs survive, which
+ * is exactly what a partial edit needs - anything unwritten simply keeps its
+ * baseline value.
+ */
+function closeDanglingJson(text: string): string {
+  const stack: string[] = [];
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\') {
+      if (inString) escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === '{') stack.push('}');
+    else if (ch === '[') stack.push(']');
+    else if (ch === '}' || ch === ']') stack.pop();
+  }
+
+  // A dangling string cannot be recovered, so drop it back to the last quote.
+  let body = text;
+  if (inString) {
+    body = body.slice(0, body.lastIndexOf('"'));
+  }
+  // Drop half-written entries left by the cut-off. Only trailing commas and a
+  // colon-terminated fragment are removed; anything else is a complete value
+  // and is worth keeping.
+  body = body.replace(/,\s*$/, '');
+  body = body.replace(/:[^,:{}[\]"]*$/, '');
+
+  return body + stack.reverse().join('');
 }

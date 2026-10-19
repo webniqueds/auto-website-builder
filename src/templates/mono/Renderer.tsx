@@ -1,3 +1,4 @@
+import { TemplateType } from '../actions';
 import React from 'react';
 import { SiteConfig } from '../../types';
 import { getSectionImage } from '../../lib/images';
@@ -16,7 +17,8 @@ const Renderer: React.FC<Props> = ({ config }) => {
   const contact = sections.contact as { title?: string; subtitle?: string; email?: string; socialLinks?: Array<{ platform: string; url: string }> } | undefined;
 
   return (
-    <div style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div id="tpl-mono" style={{ backgroundColor: theme.background, color: theme.foreground, minHeight: '100vh', fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <TemplateType scope="tpl-mono" heading={"'Space Grotesk', sans-serif"} body={"'Inter', sans-serif"} />
       <nav style={{ padding: '28px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.5px' }}>{brandName}</div>
         <div style={{ display: 'flex', gap: 36, fontSize: 13, fontWeight: 500 }}>

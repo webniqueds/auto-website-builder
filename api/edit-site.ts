@@ -3,6 +3,10 @@ import { callGroq, parseJsonResponse } from './_lib/groq.js';
 import { callNim } from './_lib/nim.js';
 import { callOpenRouter } from './_lib/openrouter.js';
 import { raceWithFallback } from './_lib/llm.js';
+import { checkAllowance, allowanceMessage } from './_lib/guestLimit.js';
+import { isAdminRequest } from './_lib/adminAuth.js';
+import { getVerifiedUserId } from './_lib/auth.js';
+import { trySpendCredits, CREDIT_COST_AI_EDIT, insufficientCreditsMessage } from './_lib/credits.js';
 
 const EDIT_SYSTEM_PROMPT = `You are a senior web designer editing an existing website configuration.
 
@@ -75,6 +79,36 @@ function deepMerge(target: unknown, source: unknown): unknown {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // Editing is customizing, which always requires an account. Enforced here
+  // rather than only in the UI so the endpoint cannot be called directly.
+  const isAdmin = await isAdminRequest(req);
+  const userId = await getVerifiedUserId(req);
+
+  if (!isAdmin) {
+    const allowance = await checkAllowance(req, res, { requireAuth: true });
+    if (!allowance.allowed) {
+      return res.status(401).json({
+        error: allowanceMessage(allowance),
+        code: allowance.reason,
+        requiresAuth: true,
+        action: 'customize',
+      });
+    }
+    // An AI edit costs half a credit. Charged up front: the work is about to be
+    // spent, so the balance must be committed before the model is called.
+    if (userId) {
+      const spend = await trySpendCredits(userId, CREDIT_COST_AI_EDIT);
+      if (!spend.ok) {
+        return res.status(402).json({
+          error: insufficientCreditsMessage(CREDIT_COST_AI_EDIT),
+          code: spend.reason,
+          requiresPayment: true,
+          action: 'customize',
+        });
+      }
+    }
   }
 
   try {

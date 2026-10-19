@@ -14,6 +14,9 @@ function readAll(): Project[] {
 
 function writeAll(projects: Project[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  // Anything gating on the project list (such as the guest site allowance)
+  // needs to know the list changed; `storage` only fires across tabs.
+  window.dispatchEvent(new Event('projects-changed'));
 }
 
 export function saveProject(project: Project): void {
