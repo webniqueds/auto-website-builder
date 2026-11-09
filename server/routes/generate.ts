@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import generateSiteV2 from '../../api/generate-site-v2.js';
+import generateSiteV3 from '../../api/generate-site-v3.js';
 import generateSite from '../../api/generate-site.js';
 import editSite from '../../api/edit-site.js';
 import razorpayHandler from '../../api/razorpay.js';
@@ -9,6 +10,7 @@ import projectsHandler from '../../api/projects.js';
 import purchasesHandler from '../../api/purchases.js';
 import meHandler from '../../api/me.js';
 import healthHandler from '../../api/health.js';
+import photoSearchHandler from '../../api/photo-search.js';
 
 export const generateRouter = Router();
 
@@ -42,11 +44,13 @@ function adapt(handler: ApiHandler) {
   };
 }
 
+generateRouter.post('/generate-site-v3', adapt(generateSiteV3));
 generateRouter.post('/generate-site-v2', adapt(generateSiteV2));
 generateRouter.post('/generate-site', adapt(generateSite));
 generateRouter.post('/edit-site', adapt(editSite));
 generateRouter.post('/razorpay/create-order', adapt(razorpayHandler));
 generateRouter.post('/razorpay/verify-payment', adapt(razorpayHandler));
+generateRouter.post('/photo-search', adapt(photoSearchHandler));
 generateRouter.get('/admin-config', adapt(adminHandler));
 generateRouter.get('/admin-stats', adapt(adminHandler));
 generateRouter.get('/plans', adapt(plansHandler));

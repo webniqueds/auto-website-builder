@@ -7,13 +7,14 @@ interface GenerationStepsProps {
 }
 
 const AGENT_LABELS: Record<string, { label: string; icon: string }> = {
+  enhance: { label: 'Enhancing your prompt with AI', icon: '🧠' },
   analysis: { label: 'Analyzing your business', icon: '🔍' },
   content: { label: 'Generating website content', icon: '✍️' },
   images: { label: 'Finding perfect images', icon: '🖼️' },
   assembly: { label: 'Assembling your site', icon: '⚙️' },
 };
 
-const AGENT_ORDER = ['analysis', 'content', 'images', 'assembly'];
+const AGENT_ORDER = ['enhance', 'analysis', 'content', 'images', 'assembly'];
 
 function getAgentStatus(progress: AgentProgress[], agent: string): AgentProgress | undefined {
   return progress.find((p) => p.agent === agent);

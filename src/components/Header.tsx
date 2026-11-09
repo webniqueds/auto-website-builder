@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,13 +35,20 @@ const navItems = [
 function SyncUser() {
   const { isSignedIn, user } = useUser();
   const { getToken } = useAuth();
+  
+  // Store getToken in a ref to avoid adding it to useEffect deps
+  // Clerk's getToken may be a new function reference on each render
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+  
   useEffect(() => {
     const userId = isSignedIn ? (user?.id ?? null) : null;
     setSyncUser(userId);
     // Register a token getter so every API call is authenticated.
-    setTokenGetter(userId ? () => getToken() : null);
+    setTokenGetter(userId ? () => getTokenRef.current() : null);
     return () => setTokenGetter(null);
-  }, [isSignedIn, user, getToken]);
+  }, [isSignedIn, user]);
+  
   useEffect(() => {
     const userId = isSignedIn ? (user?.id ?? null) : null;
     if (userId) {

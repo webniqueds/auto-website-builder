@@ -1620,6 +1620,723 @@ const templates: TemplateDefinition[] = [
       },
     },
   },
+  {
+    metadata: {
+      id: 'aperture',
+      name: 'Aperture',
+      category: 'Photography / Architecture Portfolio',
+      description: 'A sophisticated dark editorial template crafted for professional photographers, architecture studios, and interior designers. Full-bleed plates with captions and a printed lookbook feel.',
+      style: ['editorial', 'dark', 'gallery', 'sophisticated'],
+      designCharacteristics: ['full-bleed imagery', 'dark mode', 'serif typography', 'plate captions', 'interactive journal'],
+      sections: ['hero', 'plates', 'diptych', 'journal', 'about', 'contact'],
+      theme: {
+        background: '#0A0A0A',
+        foreground: '#F5F0E8',
+        accent: '#C9A45C',
+        muted: '#7A7570',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Aperture Studio',
+        tagline: 'Photography as architecture.',
+        description: 'Aperture is a sophisticated dark editorial portfolio for photographers and architects. Present your work as a sequence of full-bleed plates, each with title, caption, and index.',
+        ctaPrimary: 'View Portfolio',
+        ctaSecondary: 'Get in Touch',
+      },
+      sections: {
+        hero: {
+          title: 'Light writes its own story.',
+          subtitle: 'Aperture presents your work as a sequence of full-bleed plates — each a moment of light, form, and space.',
+          mediaType: 'image',
+        },
+        plates: {
+          title: 'Selected Plates',
+          subtitle: 'A curated sequence of work presented as editorial spreads.',
+          items: [
+            { id: 'plate-1', index: '01', title: 'Residential Facade Study', caption: 'Cantilevered volumes frame the horizon. Hudson Valley, NY.', image: '' },
+            { id: 'plate-2', index: '02', title: 'Interior — Reading Room', caption: 'Natural light through clerestory windows. Portland, OR.', image: '' },
+            { id: 'plate-3', index: '03', title: 'Detail — Material Junction', caption: 'Steel meets stone at the threshold. Montauk, NY.', image: '' },
+            { id: 'plate-4', index: '04', title: 'Cultural — Library Atrium', caption: 'Timber columns branch toward skylight. Portland, OR.', image: '' },
+            { id: 'plate-5', index: '05', title: 'Landscape — Coastal Edge', caption: 'The building dissolves into the bluff. Big Sur, CA.', image: '' },
+            { id: 'plate-6', index: '06', title: 'Night — Illuminated Section', caption: 'Warm glow reveals spatial depth. Hudson Valley, NY.', image: '' },
+          ],
+        },
+        diptych: {
+          title: 'In Dialogue',
+          subtitle: 'Paired images that reveal relationships across projects.',
+          left: { title: 'Morning Light', caption: 'The same wall, six hours apart.' },
+          right: { title: 'Evening Shadow', caption: 'Materiality revealed by time.' },
+        },
+        journal: {
+          title: 'Journal',
+          subtitle: 'Notes on process, site visits, and the quiet moments between frames.',
+          entries: [
+            { id: 'j-1', date: '2024-11-15', title: 'On Thresholds', excerpt: 'The threshold is where architecture meets the body. It is the first touch, the pause before entry.' },
+            { id: 'j-2', date: '2024-10-22', title: 'Material Memory', excerpt: 'Stone remembers the quarry. Wood remembers the forest. Our work is to honor that memory.' },
+            { id: 'j-3', date: '2024-09-08', title: 'The Client\'s Hand', excerpt: 'The best projects begin with a client who understands that architecture is a conversation, not a commodity.' },
+          ],
+        },
+        about: {
+          title: 'About Aperture',
+          description: 'Founded in 2018, Aperture Studio approaches photography and architecture as parallel disciplines — both concerned with light, space, and the stories materials tell. We work with architects, designers, and cultural institutions to document and articulate the built environment.',
+          founded: 2018,
+          teamSize: 8,
+        },
+        contact: {
+          title: 'Commission Work',
+          subtitle: 'We accept select architectural and editorial commissions.',
+          email: 'studio@aperture.photo',
+          phone: '+1 (718) 555-0234',
+          address: '128 Union Avenue, Brooklyn, NY 11211',
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'sweet-bakery',
+      name: 'Sweet Bakery',
+      category: 'Bakery / Cafe / Dessert Shop',
+      description: 'A warm, kawaii-inspired template for bakeries, cafés, and dessert shops. Soft pastels, rounded typography, and a live countdown timer for today\'s specials.',
+      style: ['warm', 'kawaii', 'playful', 'inviting'],
+      designCharacteristics: ['pastel palette', 'rounded typography', 'countdown timer', 'menu grid', 'sticky navigation'],
+      sections: ['hero', 'todaysSpecial', 'features', 'menu', 'about', 'newsletter', 'contact'],
+      theme: {
+        background: '#FFF8F0',
+        foreground: '#4A3A3A',
+        accent: '#E8A87C',
+        muted: '#C4B8A8',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Sweet Dreams Bakery',
+        tagline: 'Fresh baked joy, every morning.',
+        description: 'A neighborhood bakery serving artisan breads, pastries, and custom cakes made with love and local ingredients.',
+        ctaPrimary: 'Order Now',
+        ctaSecondary: 'View Menu',
+      },
+      sections: {
+        hero: {
+          title: 'Where every bite tells a story of warmth.',
+          subtitle: 'Soft mint, peach, and lavender pastels meet artisan baking. Today\'s specials baked fresh at dawn.',
+          mediaType: 'image',
+          badge: 'Open Daily 7am–7pm',
+        },
+        todaysSpecial: {
+          title: 'Today\'s Special',
+          subtitle: 'Fresh from the oven, available until sold out.',
+          countdownHours: 4,
+          countdownMinutes: 30,
+          items: [
+            { id: 'sp-1', name: 'Lavender Honey Scone', price: '4.50', description: 'Buttery scone with culinary lavender and local wildflower honey.', badge: 'Limited' },
+            { id: 'sp-2', name: 'Matcha White Chocolate Cookie', price: '4.00', description: 'Premium ceremonial matcha with creamy white chocolate chunks.', badge: 'New' },
+            { id: 'sp-3', name: 'Earl Grey Tea Cake', price: '5.50', description: 'Moist bergamot-infused cake with vanilla bean glaze.', badge: 'Popular' },
+          ],
+        },
+        features: {
+          title: 'Why Sweet Dreams',
+          subtitle: 'The little things that make us different.',
+          items: [
+            { id: 'f-1', title: 'Baked Fresh Daily', description: 'Everything made from scratch each morning. No shortcuts, no frozen dough.', icon: 'sun' },
+            { id: 'f-2', title: 'Local Ingredients', description: 'Flour from the valley mill, eggs from the farm next door, honey from our hives.', icon: 'leaf' },
+            { id: 'f-3', title: 'Seasonal Rotations', description: 'Our menu changes with the seasons — strawberry in spring, pumpkin in fall.', icon: 'calendar' },
+            { id: 'f-4', title: 'Custom Celebrations', description: 'Birthday cakes, wedding towers, and holiday specials made to order.', icon: 'gift' },
+          ],
+        },
+        menu: {
+          title: 'Our Menu',
+          subtitle: 'Seasonal favorites available all day.',
+          categories: [
+            { id: 'cat-1', name: 'Breads', items: [
+              { id: 'b-1', name: 'Country Sourdough', price: '8.00', description: 'Three-day ferment, stone-milled flour, crackling crust.' },
+              { id: 'b-2', name: 'Honey Oat Loaf', price: '7.50', description: 'Soft crumb, rolled oats, touch of local honey.' },
+              { id: 'b-3', name: 'Rosemary Focaccia', price: '6.50', description: 'Olive oil, sea salt, fresh rosemary from our garden.' },
+            ]},
+            { id: 'cat-2', name: 'Pastries', items: [
+              { id: 'p-1', name: 'Butter Croissant', price: '4.00', description: '24-hour lamination, European butter, golden layers.' },
+              { id: 'p-2', name: 'Pain au Chocolat', price: '4.50', description: 'Same croissant dough, two bars of dark chocolate.' },
+              { id: 'p-3', name: 'Almond Croissant', price: '5.00', description: 'Day-old croissant, almond cream, toasted almonds.' },
+            ]},
+            { id: 'cat-3', name: 'Cakes & Desserts', items: [
+              { id: 'c-1', name: 'Strawberry Shortcake', price: '6.50', description: 'Vanilla sponge, macerated berries, whipped cream.' },
+              { id: 'c-2', name: 'Chocolate Ganache Tart', price: '7.00', description: 'Dark chocolate ganache, sea salt, cocoa nib crust.' },
+            ]},
+          ],
+        },
+        about: {
+          title: 'Our Story',
+          description: 'Sweet Dreams began in 2019 when Maria, a pastry chef trained in Paris, returned to her hometown with a single oven and a big dream. What started as a farmers market stall is now a beloved neighborhood bakery with a team of six bakers.',
+          paragraphs: [
+            'We believe the best pastries come from patience — slow fermentation, careful lamination, and the courage to wait for perfection.',
+            'Every recipe is tested dozens of times before it reaches our case. We\'re still a small team, and we still taste everything before it sells.',
+          ],
+          founder: {
+            name: 'Maria Delgado',
+            title: 'Founder & Head Baker',
+            bio: 'Le Cordon Bleu Paris, 2015. Former pastry chef at three-Michelin-starred restaurant. Returned home to bake with heart.',
+          },
+        },
+        newsletter: {
+          title: 'Get the Fresh Batch',
+          subtitle: 'Weekly menu drops, seasonal specials, and early access to holiday orders.',
+          placeholder: 'your@email.com',
+          button: 'Subscribe',
+        },
+        contact: {
+          title: 'Visit Us',
+          subtitle: 'We\'d love to serve you.',
+          address: '142 Main Street, Hudson Valley, NY 12534',
+          phone: '+1 (845) 555-0178',
+          email: 'hello@sweetdreamsbakery.com',
+          hours: [
+            { days: 'Monday – Friday', time: '7:00 AM – 7:00 PM' },
+            { days: 'Saturday – Sunday', time: '8:00 AM – 6:00 PM' },
+          ],
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'neon-carbon',
+      name: 'Neon Carbon',
+      category: 'Tech Startup / SaaS / Developer Dashboard',
+      description: 'A dark, high-tech dashboard template for tech startups, SaaS landing pages, and developer portfolios. Carbon dark with cyan accents, fixed sidebar, and animated scanning effects.',
+      style: ['dark', 'tech', 'futuristic', 'dashboard'],
+      designCharacteristics: ['dark carbon background', 'cyan accent', 'fixed icon sidebar', 'clip-path header', 'asymmetric grid', 'scanline overlay'],
+      sections: ['hero', 'analytics', 'eventFeed', 'videoPlayer', 'download', 'console'],
+      theme: {
+        background: '#0A0A0A',
+        foreground: '#E8E8E8',
+        accent: '#00FFFF',
+        muted: '#5A5A5A',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Neon Carbon',
+        tagline: 'Build in the dark. Ship at light speed.',
+        description: 'A dashboard template for developers and startups who live in the terminal. Dark mode by default, cyan accents, zero dependencies.',
+        ctaPrimary: 'Download Free',
+        ctaSecondary: 'View Source',
+      },
+      sections: {
+        hero: {
+          title: 'SYSTEM_ONLINE',
+          subtitle: 'Neon Carbon — Dashboard template for the modern stack. Dark. Fast. Extensible.',
+          mediaType: 'video',
+          badge: 'v3.2.1 · MIT License',
+        },
+        analytics: {
+          title: 'Real-Time Metrics',
+          subtitle: 'Asymmetric grid — no two cards the same size.',
+          items: [
+            { id: 'a-1', label: 'Active Sessions', value: '12,847', trend: '+12.3%', trendUp: true },
+            { id: 'a-2', label: 'API Throughput', value: '4.2M/min', trend: '+8.1%', trendUp: true },
+            { id: 'a-3', label: 'Error Rate', value: '0.02%', trend: '-0.01%', trendUp: true },
+            { id: 'a-4', label: 'p99 Latency', value: '47ms', trend: '-3ms', trendUp: true },
+            { id: 'a-5', label: 'Deploy Success', value: '99.97%', trend: '+0.02%', trendUp: true },
+          ],
+        },
+        eventFeed: {
+          title: 'Live Event Feed',
+          subtitle: 'Color-coded status indicators update in real-time.',
+          events: [
+            { id: 'e-1', time: '00:00:03', type: 'deploy', message: 'Deployment v3.2.1 succeeded on prod-us-east', status: 'success' },
+            { id: 'e-2', time: '00:00:12', type: 'alert', message: 'Memory usage > 80% on worker-3', status: 'warning' },
+            { id: 'e-3', time: '00:00:18', type: 'deploy', message: 'Rollback initiated for feature/billing-v2', status: 'info' },
+            { id: 'e-4', time: '00:00:25', type: 'metric', message: 'New peak: 5.1M req/min', status: 'success' },
+            { id: 'e-5', time: '00:00:31', type: 'alert', message: 'Certificate expires in 14 days (api.stripe.com)', status: 'warning' },
+          ],
+        },
+        videoPlayer: {
+          title: 'Product Walkthrough',
+          subtitle: 'Cinematic player with animated scanning overlay.',
+          videoUrl: '',
+          poster: '',
+          duration: '3:42',
+        },
+        download: {
+          title: 'Get Neon Carbon',
+          subtitle: 'Single-file HTML/CSS/JS. Zero dependencies. Production ready.',
+          features: [
+            'Fixed 100px icon sidebar with live system status',
+            'Sticky cockpit-glass header using CSS clip-path',
+            'Asymmetric 5-card grid with bracket corner decorators',
+            'Animated scanning line overlay on video player',
+            'Terminal console footer with blinking cursor',
+            'CSS scanline overlay across entire page',
+            'IntersectionObserver scroll reveal animations',
+            'Full prefers-reduced-motion support',
+          ],
+          primaryButton: 'Download ZIP (2.4 MB)',
+          secondaryButton: 'View on GitHub',
+        },
+        console: {
+          title: 'System Console',
+          subtitle: 'Terminal-style footer with live session uptime.',
+          uptime: '14d 6h 23m',
+          logs: [
+            '[OK] Database connection pool initialized',
+            '[OK] Redis cluster healthy (3/3 nodes)',
+            '[OK] CDN cache warm — 94% hit rate',
+            '[INFO] Scheduled backup completed at 03:00 UTC',
+          ],
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'hustle-bee',
+      name: 'Hustle Bee',
+      category: 'Freelance Portfolio / Creative Professional',
+      description: 'A vibrant, modern template for freelance designers, web developers, and independent creatives. Bold split hero, animated stat counters, creative toolbox grid, and project case studies.',
+      style: ['vibrant', 'modern', 'creative', 'personal'],
+      designCharacteristics: ['split hero', 'honey yellow accent', 'animated counters', 'toolbox grid', 'project case studies', 'experience timeline'],
+      sections: ['hero', 'about', 'toolbox', 'work', 'education', 'experience', 'contact'],
+      theme: {
+        background: '#FFFEF7',
+        foreground: '#1A1A1A',
+        accent: '#F5C542',
+        muted: '#8A8A8A',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Hustle Bee',
+        tagline: 'Design. Code. Ship. Repeat.',
+        description: 'Freelance designer and developer crafting digital products with personality. Available for select projects.',
+        ctaPrimary: 'Hire Me',
+        ctaSecondary: 'View Work',
+      },
+      sections: {
+        hero: {
+          title: 'I build things that live on the internet.',
+          subtitle: 'Designer • Developer • Problem Solver. Currently available for freelance projects.',
+          badge: 'Available for hire',
+          mediaType: 'image',
+        },
+        about: {
+          title: 'About Me',
+          description: 'Hi, I\'m Alex — a product designer and full-stack developer based in Brooklyn. I\'ve spent the last 6 years helping startups and agencies turn rough ideas into polished products.',
+          stats: [
+            { id: 'stat-1', value: '50+', label: 'Projects shipped' },
+            { id: 'stat-2', value: '12', label: 'Happy clients' },
+            { id: 'stat-3', value: '6', label: 'Years experience' },
+            { id: 'stat-4', value: '3', label: 'Team members' },
+          ],
+        },
+        toolbox: {
+          title: 'Creative Toolbox',
+          subtitle: 'The tools I reach for every day.',
+          items: [
+            { id: 't-1', name: 'Figma', category: 'Design', icon: 'figma' },
+            { id: 't-2', name: 'HTML & CSS', category: 'Frontend', icon: 'code' },
+            { id: 't-3', name: 'JavaScript', category: 'Frontend', icon: 'javascript' },
+            { id: 't-4', name: 'React & Next.js', category: 'Frontend', icon: 'react' },
+            { id: 't-5', name: 'Tailwind CSS', category: 'Styling', icon: 'tailwind' },
+            { id: 't-6', name: 'Node.js', category: 'Backend', icon: 'node' },
+            { id: 't-7', name: 'WordPress', category: 'CMS', icon: 'wordpress' },
+            { id: 't-8', name: 'Git', category: 'Workflow', icon: 'git' },
+          ],
+        },
+        work: {
+          title: 'Selected Work',
+          subtitle: 'Projects I\'m proud to have built.',
+          items: [
+            { id: 'w-1', title: 'Meridian Health Platform', category: 'SaaS / Healthtech', description: 'Complete redesign of patient portal and provider dashboard. React, Node, PostgreSQL.', tech: ['React', 'Next.js', 'Tailwind', 'PostgreSQL'], link: '#', image: '' },
+            { id: 'w-2', title: 'Luna E-commerce', category: 'E-commerce / Fashion', description: 'Headless Shopify build with custom theme. 40% conversion lift post-launch.', tech: ['Shopify', 'React', 'TypeScript'], link: '#', image: '' },
+            { id: 'w-3', title: 'Atlas Design System', category: 'Design Systems', description: 'Component library and tokens for 200+ engineer org. Figma + Storybook.', tech: ['Figma', 'Storybook', 'React', 'Tokens Studio'], link: '#', image: '' },
+            { id: 'w-4', title: 'Nomad Journal App', category: 'Mobile / Lifestyle', description: 'iOS/Android app for travel journaling. React Native, Expo, Firebase.', tech: ['React Native', 'Expo', 'Firebase'], link: '#', image: '' },
+          ],
+        },
+        education: {
+          title: 'Education',
+          items: [
+            { id: 'edu-1', degree: 'MFA Design & Technology', school: 'Parsons School of Design', year: '2019', details: 'Thesis: "Designing for Trust in Algorithmic Systems"' },
+            { id: 'edu-2', degree: 'BS Computer Science', school: 'NYU Tandon', year: '2017', details: 'Focus: Human-Computer Interaction' },
+          ],
+        },
+        experience: {
+          title: 'Experience',
+          items: [
+            { id: 'exp-1', role: 'Senior Product Designer', company: 'Vercel', period: '2022 – Present', description: 'Designing the developer experience for the Next.js platform. Led design for v13 app router launch.' },
+            { id: 'exp-2', role: 'Product Designer', company: 'Linear', period: '2020 – 2022', description: 'Built the issue tracking and project planning experience. Designed the cycles and insights features.' },
+            { id: 'exp-3', role: 'Junior Designer', company: 'Agency XYZ', period: '2018 – 2020', description: 'Client work across fintech, healthtech, and consumer brands. Brand identity, UI, and prototyping.' },
+          ],
+        },
+        contact: {
+          title: 'Let\'s Work Together',
+          subtitle: 'I\'m taking on 2–3 new projects this quarter. Tell me about yours.',
+          email: 'alex@hustlebee.dev',
+          socialLinks: [
+            { platform: 'Twitter', url: 'https://twitter.com/hustlebee' },
+            { platform: 'GitHub', url: 'https://github.com/hustlebee' },
+            { platform: 'Dribbble', url: 'https://dribbble.com/hustlebee' },
+            { platform: 'LinkedIn', url: 'https://linkedin.com/in/hustlebee' },
+          ],
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'ivory-flow',
+      name: 'Ivory Flow',
+      category: 'Luxury E-commerce / Boutique / Interior Design',
+      description: 'An elegant boutique e-commerce template for luxury lifestyle brands, interior design studios, and artisan shops. Warm oat and terracotta palette, floating pill navigation, horizontal lookbook gallery with drag-scroll, and mouse-following buy button.',
+      style: ['elegant', 'luxury', 'editorial', 'boutique'],
+      designCharacteristics: ['oat & terracotta palette', 'floating pill nav', 'sticky section architecture', 'horizontal lookbook', 'mouse-following buy button', 'vertical timeline'],
+      sections: ['hero', 'lookbook', 'product', 'timeline', 'video', 'contact'],
+      theme: {
+        background: '#F5F0E8',
+        foreground: '#2D2825',
+        accent: '#C46B4A',
+        muted: '#9A9085',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Ivory Flow',
+        tagline: 'Curated objects for intentional living.',
+        description: 'A boutique e-commerce experience for artisan home goods, ceramics, and textiles. Each piece selected for craftsmanship, material honesty, and timeless design.',
+        ctaPrimary: 'Shop Collection',
+        ctaSecondary: 'Our Story',
+      },
+      sections: {
+        hero: {
+          title: 'Where craft meets quiet luxury.',
+          subtitle: 'Hand-thrown ceramics, small-batch textiles, and objects that age beautifully. EST. 2026',
+          mediaType: 'image',
+        },
+        lookbook: {
+          title: 'The Lookbook',
+          subtitle: 'Drag to scroll — each piece photographed in context.',
+          items: [
+            { id: 'lb-1', title: 'Stoneware Dinner Set', description: 'Eight-piece set in warm sand glaze. Microwave and dishwasher safe.', price: '280', image: '' },
+            { id: 'lb-2', title: 'Linen Throw Blanket', description: '100% European flax linen, stone-washed for softness. 50" x 70".', price: '195', image: '' },
+            { id: 'lb-3', title: 'Ceramic Vase Collection', description: 'Three hand-thrown forms in matte cream, sage, and terracotta.', price: '145', image: '' },
+            { id: 'lb-4', title: 'Walnut Serving Board', description: 'End-grain American black walnut. Food-safe oil finish.', price: '85', image: '' },
+            { id: 'lb-5', title: 'Cotton Gauze Napkins', description: 'Set of six, double-layer gauze. Pre-washed, gets softer with use.', price: '48', image: '' },
+            { id: 'lb-6', title: 'Porcelain Tea Set', description: 'Four cups and pot in translucent porcelain. Gift box included.', price: '220', image: '' },
+          ],
+        },
+        product: {
+          title: 'Featured Product',
+          subtitle: 'Stoneware Dinner Set — Warm Sand',
+          description: 'An eight-piece dinner set hand-thrown by ceramicists in Portland, Oregon. Each piece is fired to cone 10, resulting in a durable, vitrified body with a warm sand matte glaze that reveals subtle variation across the set. Microwave and dishwasher safe. Designed for daily use and generational keeping.',
+          specs: [
+            { label: 'Material', value: 'High-fire stoneware' },
+            { label: 'Glaze', value: 'Matte warm sand (lead-free)' },
+            { label: 'Pieces', value: '4 dinner plates, 4 bowls' },
+            { label: 'Dimensions', value: 'Plates 10.5", Bowls 6.5"' },
+            { label: 'Care', value: 'Microwave & dishwasher safe' },
+            { label: 'Origin', value: 'Portland, Oregon, USA' },
+          ],
+          price: '280',
+          inStock: true,
+        },
+        timeline: {
+          title: 'Our Journey',
+          subtitle: 'Milestones that shaped our curation philosophy.',
+          items: [
+            { id: 'tl-1', year: '2026', title: 'Founded', description: 'Ivory Flow launches with 12 artisan partners and a single guiding principle: objects should outlast trends.' },
+            { id: 'tl-2', year: '2026', title: 'First Pop-Up', description: 'Weekend residency in Brooklyn attracts 2,000+ visitors. Validates demand for tactile, in-person shopping.' },
+            { id: 'tl-3', year: '2026', title: 'Ceramics Partnership', description: 'Exclusive collaboration with Portland Ceramics Collective adds 40+ SKUs to permanent collection.' },
+            { id: 'tl-4', year: '2026', title: 'Textile Expansion', description: 'European linen program launches with three weight options and custom color development.' },
+          ],
+        },
+        video: {
+          title: 'Behind the Craft',
+          subtitle: 'A visit to the Portland studio where our stoneware is born.',
+          videoUrl: '',
+          poster: '',
+        },
+        contact: {
+          title: 'Get in Touch',
+          subtitle: 'Trade inquiries, press, and custom orders welcome.',
+          email: 'hello@ivoryflow.com',
+          phone: '+1 (503) 555-0166',
+          address: '812 SE Hawthorne Blvd, Portland, OR 97214',
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'compass',
+      name: 'Compass',
+      category: 'Travel Blog / Magazine / Storytelling',
+      description: 'A premium editorial travel template for magazines, travel blogs, and storytelling platforms. Arctic and cobalt palette, fullscreen hero, sticky crossfade backgrounds, drop cap prologue, and masonry photo gallery.',
+      style: ['editorial', 'travel', 'magazine', 'storytelling'],
+      designCharacteristics: ['arctic & cobalt palette', 'fullscreen hero', 'sticky crossfade backgrounds', 'drop cap prologue', 'masonry gallery', 'newsletter footer'],
+      sections: ['hero', 'prologue', 'chapters', 'gallery', 'journal', 'newsletter'],
+      theme: {
+        background: '#FFFFFF',
+        foreground: '#1A1F2E',
+        accent: '#1E3A5F',
+        muted: '#6B7C8A',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Compass',
+        tagline: 'Stories from the road.',
+        description: 'A travel and editorial publication exploring places, cultures, and the quiet moments between destinations. For readers who believe the journey is the story.',
+        ctaPrimary: 'Read Latest',
+        ctaSecondary: 'Subscribe',
+      },
+      sections: {
+        hero: {
+          title: 'Compass',
+          subtitle: 'Where the map ends, the story begins.',
+          mediaType: 'image',
+        },
+        prologue: {
+          title: 'Prologue',
+          subtitle: 'On Departure',
+          dropCap: 'T',
+          content: 'here is a moment before every journey when the suitcase sits open on the bed, half-packed, and the house is quiet. You stand there, looking at the empty space where your toothbrush usually lives, and you realize: you are not just leaving a place. You are leaving a version of yourself.',
+          pullQuote: 'We travel not to escape life, but for life not to escape us.',
+        },
+        chapters: {
+          title: 'Chapters',
+          subtitle: 'Three destinations. Three perspectives.',
+          items: [
+            { id: 'ch-1', number: '01', title: 'Faroe Islands', subtitle: 'Where the sea writes the weather', excerpt: 'Green cliffs fall into grey water. Sheep outnumber people twenty to one. The wind doesn\'t ask permission.', image: '', location: 'North Atlantic', date: 'October 2024' },
+            { id: 'ch-2', number: '02', title: 'Kyoto in November', subtitle: 'The quiet between temples', excerpt: 'Maple leaves burn red against temple walls. Tourists cluster at Kinkaku-ji; the real Kyoto lives in the side streets.', image: '', location: 'Kansai, Japan', date: 'November 2024' },
+            { id: 'ch-3', number: '03', title: 'Atacama Nights', subtitle: 'The clearest sky on Earth', excerpt: 'At 8,000 feet, the Milky Way casts shadows. Astronomers come from everywhere. The desert keeps its silence.', image: '', location: 'Antofagasta, Chile', date: 'December 2024' },
+          ],
+        },
+        gallery: {
+          title: 'Photo Essay',
+          subtitle: 'Masonry grid — hover for captions.',
+          items: [
+            { id: 'g-1', caption: 'First light over Saksun village, Streymoy', location: 'Faroe Islands' },
+            { id: 'g-2', caption: 'Moss-covered drystone wall, ancient boundary', location: 'Faroe Islands' },
+            { id: 'g-3', caption: 'Maple canopy at Tofuku-ji, peak autumn', location: 'Kyoto, Japan' },
+            { id: 'g-4', caption: 'Zen garden raked patterns, Ryōan-ji', location: 'Kyoto, Japan' },
+            { id: 'g-5', caption: 'ALMA observatory dishes, Chajnantor Plateau', location: 'Atacama, Chile' },
+            { id: 'g-6', caption: 'Salt flat reflection, pre-dawn, Laguna Cejar', location: 'Atacama, Chile' },
+          ],
+        },
+        journal: {
+          title: 'Field Notes',
+          subtitle: 'Brief dispatches from the road.',
+          items: [
+            { id: 'jn-1', date: '2024-12-15', title: 'On Altitude', excerpt: 'At 5,000 meters, water boils at 83°C. Your thoughts boil at a lower temperature too. Clarity comes with the headache.' },
+            { id: 'jn-2', date: '2024-11-28', title: 'The Language of Rain', excerpt: 'In Kyoto, they have words for five kinds of rain. In English, we just say "it\'s raining." We\'re missing something.' },
+            { id: 'jn-3', date: '2024-10-20', title: 'Ferry Logic', excerpt: 'The Smyril Line runs on Faroese time — which means it leaves when it\'s ready. You learn to wait, or you miss the boat.' },
+          ],
+        },
+        newsletter: {
+          title: 'The Compass Letter',
+          subtitle: 'One email, every other Sunday. No spam. Just stories.',
+          placeholder: 'your@email.com',
+          button: 'Join 12,000+ readers',
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'spectrum',
+      name: 'Spectrum',
+      category: 'Fashion / Retail / Creative Product Drops',
+      description: 'A bold, high-energy template for fashion labels, concept stores, and creative product drops. Pure white canvas with three electric accents (hot orange, cyber green, bright magenta), auto-fading hero carousel, grayscale-to-color catalog, and scroll-reactive geometric divider.',
+      style: ['bold', 'energetic', 'fashion', 'retail'],
+      designCharacteristics: ['pure white canvas', 'three electric accents', 'auto-fading carousel', 'grayscale-to-color hover', 'scroll-reactive divider', 'color-wash accordion'],
+      sections: ['hero', 'catalog', 'divider', 'accordion', 'contact'],
+      theme: {
+        background: '#FFFFFF',
+        foreground: '#1A1A1A',
+        accent: '#FF4D00',
+        muted: '#888888',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Spectrum',
+        tagline: 'Color only when it counts.',
+        description: 'A fashion label and concept store dropping limited-run products in hot orange, cyber green, and bright magenta. Clean at rest. Electric in motion.',
+        ctaPrimary: 'Shop the Drop',
+        ctaSecondary: 'Join the List',
+      },
+      sections: {
+        hero: {
+          title: 'SPECTRUM',
+          subtitle: 'Drop 07 — Now Live',
+          mediaType: 'image',
+          carouselItems: [
+            { id: 'car-1', title: 'Flux Jacket', color: 'hot orange', price: '340', image: '' },
+            { id: 'car-2', title: 'Vector Pant', color: 'cyber green', price: '180', image: '' },
+            { id: 'car-3', title: 'Pulse Tee', color: 'bright magenta', price: '85', image: '' },
+          ],
+        },
+        catalog: {
+          title: 'Current Collection',
+          subtitle: 'Hover to reveal true color. Horizontal scroll.',
+          items: [
+            { id: 'cat-1', name: 'Flux Jacket', color: 'hot orange', price: '340', description: 'Technical shell, sealed seams, magnetic closures.', image: '' },
+            { id: 'cat-2', name: 'Vector Pant', color: 'cyber green', price: '180', description: 'Articulated knees, hidden zip pockets, DWR finish.', image: '' },
+            { id: 'cat-3', name: 'Pulse Tee', color: 'bright magenta', price: '85', description: 'Merino blend, odor-resistant, temperature-regulating.', image: '' },
+            { id: 'cat-4', name: 'Signal Cap', color: 'hot orange', price: '55', description: 'Recycled nylon, reflective brim, adjustable.', image: '' },
+            { id: 'cat-5', name: 'Grid Socks', color: 'cyber green', price: '28', description: 'Three-pack, arch support, seamless toe.', image: '' },
+            { id: 'cat-6', name: 'Wave Beanie', color: 'bright magenta', price: '65', description: 'Double-knit merino, fold cuff, logo patch.', image: '' },
+          ],
+        },
+        divider: {
+          title: 'Geometry in Motion',
+          subtitle: 'The divider rotates with your scroll. A reminder that structure enables flow.',
+        },
+        accordion: {
+          title: 'Product Details & FAQs',
+          subtitle: 'Click to expand — color wash reveals on open.',
+          items: [
+            { id: 'acc-1', question: 'What makes the Flux Jacket waterproof?', answer: '3-layer eVent® fabric with 20K/20K waterproof/breathability rating. All seams taped. YKK AquaGuard® zippers throughout.' },
+            { id: 'acc-2', question: 'How does the Vector Pant articulate?', answer: 'Three-piece knee construction with gusseted crotch. 4-way stretch nylon/spandex blend. Tested to 180° range of motion.' },
+            { id: 'acc-3', question: 'Is the Pulse Tee really odor-resistant?', answer: 'Yes. 65% merino / 35% Tencel™ blend. Merino naturally inhibits bacterial growth. Machine washable, tumble dry low.' },
+            { id: 'acc-4', question: 'What is your return policy?', answer: '30 days, no questions. Prepaid return label included. Refund to original payment within 5 business days of receipt.' },
+            { id: 'acc-5', question: 'Do you ship internationally?', answer: 'Yes — US, CA, EU, UK, AU, JP, KR, SG. Duties and taxes calculated at checkout. Free shipping over $200.' },
+          ],
+        },
+        contact: {
+          title: 'Stay in the Spectrum',
+          subtitle: 'Early access to drops. Behind-the-scenes. No spam.',
+          email: 'hello@spectrum.drop',
+          socialLinks: [
+            { platform: 'Instagram', url: 'https://instagram.com/spectrum' },
+            { platform: 'TikTok', url: 'https://tiktok.com/@spectrum' },
+            { platform: 'Discord', url: 'https://discord.gg/spectrum' },
+          ],
+        },
+      },
+    },
+  },
+  {
+    metadata: {
+      id: 'stackcraft',
+      name: 'Stackcraft',
+      category: 'Developer Portfolio / Engineer / Tech Professional',
+      description: 'An elegant dark theme portfolio for developers, engineers, and tech professionals. Split-screen hero with live code block, animated skill bars, GitHub-style contribution grid, bento project layout, and centered alternating timeline.',
+      style: ['dark', 'elegant', 'technical', 'developer-focused'],
+      designCharacteristics: ['dark luxury aesthetic', 'muted gold accent', 'live code hero', 'animated skill bars', 'contribution grid', 'bento layout', 'alternating timeline'],
+      sections: ['hero', 'skills', 'stack', 'projects', 'timeline', 'contact'],
+      theme: {
+        background: '#0D0D0D',
+        foreground: '#E8E8E8',
+        accent: '#C9A45C',
+        muted: '#6A6A6A',
+      },
+    },
+    defaultContent: {
+      site: {
+        brandName: 'Stackcraft',
+        tagline: 'Code with intent. Ship with pride.',
+        description: 'Senior full-stack engineer specializing in scalable systems, developer experience, and clean architecture. Open to senior/staff roles and consulting.',
+        ctaPrimary: 'View GitHub',
+        ctaSecondary: 'Get in Touch',
+      },
+      sections: {
+        hero: {
+          title: 'function engineer() {',
+          subtitle: '  return { think, build, ship, repeat };',
+          mediaType: 'code',
+          codeBlock: `const engineer = {
+  name: "Alex Chen",
+  role: "Senior Full-Stack Engineer",
+  focus: ["Distributed Systems", "Developer Experience", "Platform Engineering"],
+  stack: {
+    languages: ["TypeScript", "Go", "Rust", "Python"],
+    frontend: ["React", "Next.js", "Tailwind", "tRPC"],
+    backend: ["Node.js", "Go", "PostgreSQL", "Redis", "Kafka"],
+    infra: ["Kubernetes", "AWS", "Terraform", "Prometheus"]
+  },
+  philosophy: "Write code that explains itself. Build systems that heal themselves."
+};`,
+        },
+        skills: {
+          title: 'Core Competencies',
+          subtitle: 'Animated progress bars reflect current proficiency.',
+          categories: [
+            { id: 'cat-1', name: 'Frontend', items: [
+              { id: 's-1', name: 'React & Next.js', level: 95 },
+              { id: 's-2', name: 'TypeScript', level: 95 },
+              { id: 's-3', name: 'Tailwind CSS', level: 90 },
+              { id: 's-4', name: 'Testing (Vitest, Playwright)', level: 85 },
+            ]},
+            { id: 'cat-2', name: 'Backend', items: [
+              { id: 's-5', name: 'Node.js / Go', level: 90 },
+              { id: 's-6', name: 'PostgreSQL / Redis', level: 88 },
+              { id: 's-7', name: 'System Design', level: 88 },
+              { id: 's-8', name: 'API Design (REST, tRPC, GraphQL)', level: 85 },
+            ]},
+            { id: 'cat-3', name: 'Infrastructure', items: [
+              { id: 's-9', name: 'Kubernetes', level: 82 },
+              { id: 's-10', name: 'AWS / GCP', level: 80 },
+              { id: 's-11', name: 'Observability', level: 85 },
+              { id: 's-12', name: 'CI/CD', level: 88 },
+            ]},
+          ],
+        },
+        stack: {
+          title: 'Tech Stack',
+          subtitle: 'Tools and technologies I use daily.',
+          items: [
+            { id: 'st-1', name: 'VS Code', category: 'Editor', icon: 'vscode' },
+            { id: 'st-2', name: 'Git & GitHub', category: 'Version Control', icon: 'github' },
+            { id: 'st-3', name: 'Docker', category: 'Containers', icon: 'docker' },
+            { id: 'st-4', name: 'Kubernetes', category: 'Orchestration', icon: 'k8s' },
+            { id: 'st-5', name: 'PostgreSQL', category: 'Database', icon: 'postgres' },
+            { id: 'st-6', name: 'Redis', category: 'Cache', icon: 'redis' },
+            { id: 'st-7', name: 'Terraform', category: 'IaC', icon: 'terraform' },
+            { id: 'st-8', name: 'Datadog', category: 'Observability', icon: 'datadog' },
+          ],
+          contributionGrid: {
+            total: 1247,
+            longestStreak: 89,
+            currentStreak: 12,
+          },
+        },
+        projects: {
+          title: 'Featured Projects',
+          subtitle: 'Bento layout — click for details.',
+          items: [
+            { id: 'pr-1', name: 'Meridian Platform', description: 'Internal developer platform serving 200+ engineers. Self-service infra, preview environments, scorecards.', tech: ['Go', 'Kubernetes', 'React', 'PostgreSQL'], link: '#', image: '' },
+            { id: 'pr-2', name: 'Orbit CI', description: 'Open-source CI/CD runner with smart caching. 10x faster than GitHub Actions for monorepos.', tech: ['Rust', 'Docker', 'SQLite'], link: 'https://github.com/orbit-ci', image: '' },
+            { id: 'pr-3', name: 'TypeSafe API', description: 'End-to-end type safety from database to UI. Schema-driven code generation for tRPC.', tech: ['TypeScript', 'Prisma', 'tRPC'], link: 'https://github.com/typesafe-api', image: '' },
+            { id: 'pr-4', name: 'Signal', description: 'Real-time error tracking for Go services. Flame graphs, trace correlation, zero-config.', tech: ['Go', 'ClickHouse', 'React'], link: '#', image: '' },
+            { id: 'pr-5', name: 'Dotfiles', description: 'My development environment, codified. Neovim, tmux, zsh, git — portable across machines.', tech: ['Lua', 'Shell', 'Nix'], link: 'https://github.com/alexchen/dotfiles', image: '' },
+            { id: 'pr-6', name: 'Learn Distributed Systems', description: 'Curriculum and labs for engineers moving from monoliths to microservices. 15,000+ students.', tech: ['Go', 'Docker', 'Kind'], link: 'https://learn-dsys.dev', image: '' },
+          ],
+        },
+        timeline: {
+          title: 'Experience',
+          subtitle: 'Centered alternating timeline — scroll to explore.',
+          items: [
+            { id: 'tl-1', role: 'Senior Staff Engineer', company: 'Vercel', period: '2023 – Present', description: 'Lead the Platform Foundations team. Own the Next.js build system, turborepo integration, and edge runtime. Designed the v14 app router architecture.', side: 'right' },
+            { id: 'tl-2', role: 'Senior Engineer', company: 'Linear', period: '2021 – 2023', description: 'Built the real-time sync engine powering issues, projects, and views. Designed the GraphQL schema and Apollo cache strategy. Mentored 3 engineers.', side: 'left' },
+            { id: 'tl-3', role: 'Software Engineer II', company: 'Stripe', period: '2019 – 2021', description: 'Worked on the Payments API team. Improved idempotency key handling, reducing duplicate charges by 40%. Built the webhook retry system.', side: 'right' },
+            { id: 'tl-4', role: 'Software Engineer', company: 'StartupXYZ', period: '2017 – 2019', description: 'Full-stack engineer on a 5-person team. Built the core product (React/Node), designed the database schema, and managed AWS infrastructure.', side: 'left' },
+          ],
+        },
+        contact: {
+          title: 'Let\'s Build Something',
+          subtitle: 'Open to senior/staff roles, consulting, and interesting problems.',
+          email: 'alex@stackcraft.dev',
+          socialLinks: [
+            { platform: 'GitHub', url: 'https://github.com/alexchen' },
+            { platform: 'Twitter', url: 'https://twitter.com/alexchen' },
+            { platform: 'LinkedIn', url: 'https://linkedin.com/in/alexchen' },
+            { platform: 'Email', url: 'mailto:alex@stackcraft.dev' },
+          ],
+        },
+      },
+    },
+  },
 ];
 
 export function getAllApiTemplates(): TemplateDefinition[] {

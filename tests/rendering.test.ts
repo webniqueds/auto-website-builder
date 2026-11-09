@@ -23,12 +23,22 @@ import quill from '../src/templates/quill/Renderer';
 import crown from '../src/templates/crown/Renderer';
 import petals from '../src/templates/petals/Renderer';
 import boost from '../src/templates/boost/Renderer';
+import aperture from '../src/templates/aperture/Renderer';
+import sweetBakery from '../src/templates/sweet-bakery/Renderer';
+import neonCarbon from '../src/templates/neon-carbon/Renderer';
+import hustleBee from '../src/templates/hustle-bee/Renderer';
+import ivoryFlow from '../src/templates/ivory-flow/Renderer';
+import compass from '../src/templates/compass/Renderer';
+import spectrum from '../src/templates/spectrum/Renderer';
+import stackcraft from '../src/templates/stackcraft/Renderer';
 
 type Renderer = React.FC<{ config: SiteConfig }>;
 
 const RENDERERS: Record<string, Renderer> = {
   atelier, northline, forma, 'local-table': localTable, forge, motion, mono,
   commerce, heirloom, vertex, shoreline, quill, crown, petals, boost,
+  aperture, 'sweet-bakery': sweetBakery, 'neon-carbon': neonCarbon,
+  'hustle-bee': hustleBee, 'ivory-flow': ivoryFlow, compass, spectrum, stackcraft,
 };
 
 function configFor(id: string): SiteConfig {

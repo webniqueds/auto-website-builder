@@ -60,7 +60,7 @@ async function postJSON<T>(url: string, body: unknown): Promise<T> {
   return (await res.json()) as T;
 }
 
-const PIPELINE_AGENTS = ['analysis', 'content', 'images', 'assembly'];
+const PIPELINE_AGENTS = ['enhance', 'analysis', 'content', 'images', 'assembly'];
 
 function emitProgress(
   onProgress: (progress: AgentProgress) => void,
@@ -73,6 +73,8 @@ function emitProgress(
 
 function mapStepToAgent(step: string | undefined): string {
   switch (step) {
+    case 'enhance':
+      return 'enhance';
     case 'connect':
     case 'writing':
       return 'content';
@@ -85,11 +87,11 @@ function mapStepToAgent(step: string | undefined): string {
   }
 }
 
-export async function generateSiteV2(
+export async function generateSiteV3(
   request: GenerateRequest,
   onProgress: (progress: AgentProgress) => void
 ): Promise<SiteConfig> {
-  const res = await fetch('/api/generate-site-v2', {
+  const res = await fetch('/api/generate-site-v3', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
@@ -98,10 +100,13 @@ export async function generateSiteV2(
   if (!res.ok) {
     let message = `Server error: ${res.status}`;
     try {
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; requiresAuth?: boolean; action?: 'create' | 'customize' | 'download' };
       if (data?.error) message = data.error;
-    } catch {
-      // keep status-based message
+      if (data?.requiresAuth) {
+        throw new AuthRequiredError(message, data.action ?? 'create');
+      }
+    } catch (err) {
+      if (err instanceof AuthRequiredError) throw err;
     }
     throw new Error(message);
   }
@@ -114,7 +119,7 @@ export async function generateSiteV2(
 
   // Non-streaming fallback (some environments buffer the whole body):
   if (!res.body) {
-    const data = (await res.json()) as SiteConfig | { error?: string };
+    const data = (await res.json()) as SiteConfig | { error?: string; creditsRemaining?: number };
     if ((data as { error?: string }).error) throw new Error((data as { error: string }).error);
     markAllComplete();
     return data as SiteConfig;
@@ -180,19 +185,23 @@ export async function generateSiteV2(
   }
 
   if (serverError) {
-    // The server refusing an anonymous request is an expected outcome, not a
-    // crash, so it gets a typed error the UI can turn into the sign-in dialog.
     if (authAction) throw new AuthRequiredError(serverError, authAction);
     throw new Error(serverError);
   }
   if (!result) throw new Error('The server closed the connection before the site was ready. Please try again.');
 
   markAllComplete();
-  // Attach the server's authoritative balance so the caller can sync it
-  // instead of deducting locally and risking a double-spend.
   return creditsRemaining === null
     ? result
     : ({ ...result, creditsRemaining } as SiteConfig & { creditsRemaining: number });
+}
+
+// Backward compatibility - use v3
+export async function generateSiteV2(
+  request: GenerateRequest,
+  onProgress: (progress: AgentProgress) => void
+): Promise<SiteConfig> {
+  return generateSiteV3(request, onProgress);
 }
 
 export async function generateSite(request: GenerateRequest): Promise<SiteConfig> {

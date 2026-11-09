@@ -24,6 +24,14 @@ const renderers: Record<string, () => Promise<{ default: React.FC<{ config: Site
   crown: () => import('../templates/crown/Renderer'),
   petals: () => import('../templates/petals/Renderer'),
   boost: () => import('../templates/boost/Renderer'),
+  aperture: () => import('../templates/aperture/Renderer'),
+  'sweet-bakery': () => import('../templates/sweet-bakery/Renderer'),
+  'neon-carbon': () => import('../templates/neon-carbon/Renderer'),
+  'hustle-bee': () => import('../templates/hustle-bee/Renderer'),
+  'ivory-flow': () => import('../templates/ivory-flow/Renderer'),
+  compass: () => import('../templates/compass/Renderer'),
+  spectrum: () => import('../templates/spectrum/Renderer'),
+  stackcraft: () => import('../templates/stackcraft/Renderer'),
 };
 
 const TEMPLATE_CSS = `
@@ -159,7 +167,7 @@ export async function buildSiteHtml(config: SiteConfig, templateId: string): Pro
   <meta name="description" content="${(config.description || '').replace(/[<>&"]/g, '').slice(0, 160)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box}
     html,body{margin:0;padding:0}

@@ -20,4 +20,12 @@ export const rendererMap: Record<
   crown: lazy(() => import('../templates/crown/Renderer')),
   petals: lazy(() => import('../templates/petals/Renderer')),
   boost: lazy(() => import('../templates/boost/Renderer')),
+  aperture: lazy(() => import('../templates/aperture/Renderer')),
+  'sweet-bakery': lazy(() => import('../templates/sweet-bakery/Renderer')),
+  'neon-carbon': lazy(() => import('../templates/neon-carbon/Renderer')),
+  'hustle-bee': lazy(() => import('../templates/hustle-bee/Renderer')),
+  'ivory-flow': lazy(() => import('../templates/ivory-flow/Renderer')),
+  compass: lazy(() => import('../templates/compass/Renderer')),
+  spectrum: lazy(() => import('../templates/spectrum/Renderer')),
+  stackcraft: lazy(() => import('../templates/stackcraft/Renderer')),
 };

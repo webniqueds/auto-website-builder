@@ -13,6 +13,14 @@ import { template as quill, defaultContent as quillContent } from './quill/index
 import { template as crown, defaultContent as crownContent } from './crown/index.js';
 import { template as petals, defaultContent as petalsContent } from './petals/index.js';
 import { template as boost, defaultContent as boostContent } from './boost/index.js';
+import { template as aperture, defaultContent as apertureContent } from './aperture/index.js';
+import { template as sweetBakery, defaultContent as sweetBakeryContent } from './sweet-bakery/index.js';
+import { template as neonCarbon, defaultContent as neonCarbonContent } from './neon-carbon/index.js';
+import { template as hustleBee, defaultContent as hustleBeeContent } from './hustle-bee/index.js';
+import { template as ivoryFlow, defaultContent as ivoryFlowContent } from './ivory-flow/index.js';
+import { template as compass, defaultContent as compassContent } from './compass/index.js';
+import { template as spectrum, defaultContent as spectrumContent } from './spectrum/index.js';
+import { template as stackcraft, defaultContent as stackcraftContent } from './stackcraft/index.js';
 import type { TemplateMetadata } from '../types';
 
 export interface TemplateDefinition {
@@ -36,6 +44,14 @@ const templates: TemplateDefinition[] = [
   { metadata: crown, defaultContent: crownContent },
   { metadata: petals, defaultContent: petalsContent },
   { metadata: boost, defaultContent: boostContent },
+  { metadata: aperture, defaultContent: apertureContent },
+  { metadata: sweetBakery, defaultContent: sweetBakeryContent },
+  { metadata: neonCarbon, defaultContent: neonCarbonContent },
+  { metadata: hustleBee, defaultContent: hustleBeeContent },
+  { metadata: ivoryFlow, defaultContent: ivoryFlowContent },
+  { metadata: compass, defaultContent: compassContent },
+  { metadata: spectrum, defaultContent: spectrumContent },
+  { metadata: stackcraft, defaultContent: stackcraftContent },
 ];
 
 export function getAllTemplates(): TemplateDefinition[] {

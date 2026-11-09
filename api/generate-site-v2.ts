@@ -12,6 +12,7 @@ import {
   CREDIT_COST_WEBSITE,
   insufficientCreditsMessage,
 } from './_lib/credits.js';
+import { enhancePrompt } from './_lib/promptEnhancer.js';
 
 export const SYSTEM_PROMPT = `You are a world-class copywriter and content strategist. You tailor a website's existing content to a specific business.
 
@@ -727,14 +728,63 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.end();
     }
 
+    // ---- AGENT 0: PROMPT ENHANCER ----
+    // Enhances the user's prompt before it enters the pipeline, producing
+    // a richer brief that the parser and modifier can work with.
+    emit('step', { step: 'enhance', message: 'Enhancing your prompt with AI…' });
+    let enhancedDescription = description || '';
+    let enhancedAdditionalInstructions = additionalInstructions || '';
+    let enhancedBrief: { enhancedPrompt: string; extractedFields: Record<string, unknown> } | null = null;
+    try {
+      enhancedBrief = await enhancePrompt(description || '', niche, additionalInstructions || '');
+      if (enhancedBrief?.enhancedPrompt) {
+        enhancedDescription = enhancedBrief.enhancedPrompt;
+        // Merge any extracted fields into additional instructions for the parser
+        const fields = enhancedBrief.extractedFields;
+        const fieldLines: string[] = [];
+        if (fields.headline) fieldLines.push(`HEADLINE: ${fields.headline}`);
+        if (fields.subheadline) fieldLines.push(`SUBHEADLINE: ${fields.subheadline}`);
+        if (fields.brandName) fieldLines.push(`BRAND NAME: ${fields.brandName}`);
+        if (fields.valueProposition) fieldLines.push(`VALUE PROPOSITION: ${fields.valueProposition}`);
+        if (fields.targetAudience) fieldLines.push(`TARGET AUDIENCE: ${fields.targetAudience}`);
+        if (fields.tone) fieldLines.push(`TONE: ${fields.tone}`);
+        if (fields.ctaPrimary) fieldLines.push(`CTA PRIMARY: ${fields.ctaPrimary}`);
+        if (fields.ctaSecondary) fieldLines.push(`CTA SECONDARY: ${fields.ctaSecondary}`);
+        if (fields.features?.length) {
+          fieldLines.push('FEATURES:');
+          for (const f of fields.features) fieldLines.push(`- ${f.title}: ${f.description}`);
+        }
+        if (fields.testimonials?.length) {
+          fieldLines.push('TESTIMONIALS:');
+          for (const t of fields.testimonials) fieldLines.push(`- "${t.quote}" — ${t.author}`);
+        }
+        if (fields.contact?.address || fields.contact?.phone || fields.contact?.email) {
+          fieldLines.push('CONTACT:');
+          if (fields.contact.address) fieldLines.push(`- Address: ${fields.contact.address}`);
+          if (fields.contact.phone) fieldLines.push(`- Phone: ${fields.contact.phone}`);
+          if (fields.contact.email) fieldLines.push(`- Email: ${fields.contact.email}`);
+        }
+        if (fieldLines.length) {
+          enhancedAdditionalInstructions = [additionalInstructions || '', ...fieldLines].filter(Boolean).join('\n\n');
+        }
+        console.log('[v2] Prompt enhanced:', { 
+          originalLen: (description || '').length, 
+          enhancedLen: enhancedDescription.length,
+          fieldsExtracted: Object.keys(fields).length 
+        });
+      }
+    } catch (err) {
+      console.warn('[v2] Prompt enhancement failed, continuing with original:', (err as Error).message);
+    }
+
     // ---- AGENT 1: PARSER ----
     // Deterministic analysis and extraction. No tokens, no latency, and the
     // visitor's own facts are written straight into the baseline, so they
     // survive whatever happens to the model afterwards.
     const { brief, schema: extracted, elapsedMs: parseMs } = await runParser({
       niche,
-      description: description || '',
-      additionalInstructions: additionalInstructions || '',
+      description: enhancedDescription,
+      additionalInstructions: enhancedAdditionalInstructions,
     });
     if (brief.richness > 0) {
       seedBaselineWithBrief(templateDefault, sectionIds, brief);
