@@ -99,8 +99,7 @@ website-builder/
 │   │   └── templates.ts             # Server-side template defaults & niche starter presets
 │   ├── admin.ts                     # GET /api/admin-config, GET /api/admin-stats
 │   ├── edit-site.ts                 # POST /api/edit-site (semantic AI delta patcher)
-│   ├── generate-site-v2.ts          # POST /api/generate-site-v2 (SSE streaming generator)
-│   ├── generate-site.ts             # POST /api/generate-site (v1 compatibility generator)
+│   ├── generate-site-v2.ts          # POST /api/generate-site-v2 (also serves /api/generate-site)
 │   ├── health.ts                    # GET /api/health, GET /api/db-status
 │   ├── me.ts                        # GET /api/me, POST /api/me/spend (credit ledger sync)
 │   ├── plans.ts                     # GET/POST/PUT/DELETE /api/plans, POST /api/plans/reset

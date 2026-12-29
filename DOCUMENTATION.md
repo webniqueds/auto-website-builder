@@ -112,8 +112,7 @@ User Browser (localhost:5173 / Vercel URL)
 | `api/plans.ts` | `/api/plans` (CRUD) |
 | `api/projects.ts` | `/api/projects` (CRUD) |
 | `api/me.ts` | `/api/me`, `/api/me/spend` |
-| `api/generate-site-v2.ts` | `/api/generate-site-v2` (SSE) |
-| `api/generate-site.ts` | Legacy v1 |
+| `api/generate-site-v2.ts` | `/api/generate-site-v2` and legacy `/api/generate-site` (SSE) |
 | `api/edit-site.ts` | `/api/edit-site` |
 | `api/purchases.ts` | `/api/purchases` |
 

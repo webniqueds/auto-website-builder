@@ -1,7 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import generateSiteV2 from '../../api/generate-site-v2.js';
 import generateSiteV3 from '../../api/generate-site-v3.js';
-import generateSite from '../../api/generate-site.js';
 import editSite from '../../api/edit-site.js';
 import razorpayHandler from '../../api/razorpay.js';
 import adminHandler from '../../api/admin.js';
@@ -46,7 +45,7 @@ function adapt(handler: ApiHandler) {
 
 generateRouter.post('/generate-site-v3', adapt(generateSiteV3));
 generateRouter.post('/generate-site-v2', adapt(generateSiteV2));
-generateRouter.post('/generate-site', adapt(generateSite));
+generateRouter.post('/generate-site', adapt(generateSiteV2));
 generateRouter.post('/edit-site', adapt(editSite));
 generateRouter.post('/razorpay/create-order', adapt(razorpayHandler));
 generateRouter.post('/razorpay/verify-payment', adapt(razorpayHandler));

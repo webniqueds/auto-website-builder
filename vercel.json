@@ -7,14 +7,15 @@
     "api/generate-site-v2.ts": {
       "maxDuration": 60
     },
-    "api/generate-site.ts": {
-      "maxDuration": 60
-    },
     "api/edit-site.ts": {
       "maxDuration": 60
     }
   },
   "rewrites": [
+    {
+      "source": "/api/generate-site",
+      "destination": "/api/generate-site-v2"
+    },
     {
       "source": "/api/db-status",
       "destination": "/api/health"
